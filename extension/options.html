@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Session Manager Options</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; margin: 24px; max-width: 760px; }
+    input { width: 100%; padding: 10px; margin: 8px 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    button { padding: 10px 14px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; cursor: pointer; }
+    .hint { color: #475569; font-size: 14px; }
+    .status { margin-top: 8px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Session Manager: Настройки</h1>
+  <p class="hint">Обычно URL определяется автоматически через локальный Node server. Вручную нужно только если автоопределение выбрало не тот сетевой интерфейс.</p>
+
+  <label for="relayBaseUrl">Relay Base URL</label>
+  <input id="relayBaseUrl" type="text" placeholder="http://192.168.1.15:8081">
+
+  <button id="saveBtn">Сохранить</button>
+  <button id="autoBtn">Определить автоматически</button>
+  <p class="status" id="status"></p>
+
+  <script src="options.js"></script>
+</body>
+</html>

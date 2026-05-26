@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "description": "Password Manager with QR code",
   "scripts": {
-    "client": "node start-client.js",
+    "extension": "node start-client.js",
+    "client": "npm run extension",
     "server": "cd server && node server.js",
-    "dev": "concurrently \"npm run server\" \"npm run client\""
+    "dev": "concurrently \"npm run server\" \"npm run extension\""
   },
   "devDependencies": {
     "concurrently": "^7.6.0"

@@ -17,12 +17,9 @@ class QrUrlValidator {
   const QrUrlValidator();
 
   /// Returns session id when [uri] is a valid session request for this device.
-  QrParseResult parse({
-    required Uri uri,
-    required String? deviceWifiIpv4,
-  }) {
-    final session = uri.queryParameters['session'] ??
-        uri.queryParameters['session_id'];
+  QrParseResult parse({required Uri uri, required String? deviceWifiIpv4}) {
+    final session =
+        uri.queryParameters['session'] ?? uri.queryParameters['session_id'];
     if (session == null || session.isEmpty) {
       return const QrParseResult(
         rejectionMessage: 'В ссылке нет параметра session.',
@@ -38,17 +35,15 @@ class QrUrlValidator {
     }
 
     final port = uri.hasPort ? uri.port : (uri.scheme == 'https' ? 443 : 80);
-    if (port != 8080) {
+    if (port != 8080 && port != 8081) {
       return const QrParseResult(
-        rejectionMessage: 'Нужен порт 8080 в ссылке.',
+        rejectionMessage: 'Нужен порт 8080 или 8081 в ссылке.',
       );
     }
 
     final path = uri.path;
     if (path != '/request' && !path.endsWith('/request')) {
-      return const QrParseResult(
-        rejectionMessage: 'Путь должен быть /request',
-      );
+      return const QrParseResult(rejectionMessage: 'Путь должен быть /request');
     }
 
     return QrParseResult(session: session);
@@ -81,8 +76,6 @@ class QrUrlValidator {
   }
 
   bool _isLoopback(String host) {
-    return host == '127.0.0.1' ||
-        host == 'localhost' ||
-        host == '::1';
+    return host == '127.0.0.1' || host == 'localhost' || host == '::1';
   }
 }

@@ -39,6 +39,12 @@ class CredentialsRepositoryImpl implements CredentialsRepository {
     return '';
   }
 
+  static String? _readServiceName(Map<String, dynamic> e) {
+    final name = e['service_name'];
+    if (name is String && name.trim().isNotEmpty) return name.trim();
+    return null;
+  }
+
   Future<void> _writeRaw(List<Map<String, dynamic>> rows) async {
     await _storage.write(key: _blobKey, value: jsonEncode(rows));
   }
@@ -52,6 +58,23 @@ class CredentialsRepositoryImpl implements CredentialsRepository {
             id: e['id'] as String,
             url: _readUrl(e),
             login: _readLogin(e),
+            serviceName: _readServiceName(e),
+          ),
+        )
+        .toList();
+  }
+
+  @override
+  Future<List<Credential>> listDecrypted() async {
+    final rows = await _readRaw();
+    return rows
+        .map(
+          (e) => Credential(
+            id: e['id'] as String,
+            url: _readUrl(e),
+            login: _readLogin(e),
+            serviceName: _readServiceName(e),
+            password: _encryption.decrypt(e['password'] as String),
           ),
         )
         .toList();
@@ -68,6 +91,7 @@ class CredentialsRepositoryImpl implements CredentialsRepository {
           id: id,
           url: _readUrl(e),
           login: _readLogin(e),
+          serviceName: _readServiceName(e),
           password: plain,
         );
       }
@@ -80,6 +104,7 @@ class CredentialsRepositoryImpl implements CredentialsRepository {
     required String url,
     required String login,
     required String password,
+    String? serviceName,
     String? id,
   }) async {
     final rows = await _readRaw();
@@ -90,6 +115,8 @@ class CredentialsRepositoryImpl implements CredentialsRepository {
       'id': effectiveId,
       'url': url,
       'login': login,
+      if (serviceName != null && serviceName.trim().isNotEmpty)
+        'service_name': serviceName.trim(),
       'password': encrypted,
     };
     if (idx >= 0) {

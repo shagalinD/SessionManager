@@ -11,9 +11,25 @@ void main() {
     expect(r.isSuccess, true);
   });
 
-  test('QrUrlValidator rejects wrong host when device IP known', () {
+  test('QrUrlValidator accepts relay LAN host when device IP known', () {
     const v = QrUrlValidator();
     final uri = Uri.parse('http://192.168.1.99:8080/request?session=abc');
+    final r = v.parse(uri: uri, deviceWifiIpv4: '192.168.1.10');
+    expect(r.session, 'abc');
+    expect(r.isSuccess, true);
+  });
+
+  test('QrUrlValidator accepts relay port 8081', () {
+    const v = QrUrlValidator();
+    final uri = Uri.parse('http://192.168.1.99:8081/request?session=abc');
+    final r = v.parse(uri: uri, deviceWifiIpv4: '192.168.1.10');
+    expect(r.session, 'abc');
+    expect(r.isSuccess, true);
+  });
+
+  test('QrUrlValidator rejects public host', () {
+    const v = QrUrlValidator();
+    final uri = Uri.parse('http://8.8.8.8:8081/request?session=abc');
     final r = v.parse(uri: uri, deviceWifiIpv4: '192.168.1.10');
     expect(r.session, isNull);
     expect(r.rejectionMessage, isNotNull);

@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Session Manager Extension",
+  "version": "1.0.0",
+  "description": "Browser extension for session-based credential sync from mobile app.",
+  "permissions": ["storage", "tabs", "activeTab", "scripting", "clipboardWrite"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Session Manager",
+    "default_popup": "popup.html"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content-script.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

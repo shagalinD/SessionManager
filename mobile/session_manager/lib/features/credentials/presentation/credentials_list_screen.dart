@@ -42,7 +42,7 @@ class CredentialsListScreen extends StatelessWidget {
         t.contains('timeout') ||
         t.contains('timed out')) {
       return 'Таймаут до $host. Проверьте: 1) Mac и iPhone в одной Wi‑Fi без «гостевой изоляции» '
-          '2) на Mac: Системные настройки → Сеть → Файрвол — разрешите node/терминалу входящие на порт 8080 '
+          '2) на Mac: Системные настройки → Сеть → Файрвол — разрешите node/терминалу входящие на порт 8081 '
           '3) iPhone: Настройки → Конфиденциальность → Локальная сеть — включите Session Manager '
           '4) IP в QR = IP Mac в Wi‑Fi (ifconfig / «Подробнее» у Wi‑Fi).';
     }
@@ -90,7 +90,8 @@ class CredentialsListScreen extends StatelessWidget {
     final origin = sessionFlow.relayOrigin;
     final sessionId = sessionFlow.pendingSessionId;
 
-    final useRelayToPc = sessionId != null &&
+    final useRelayToPc =
+        sessionId != null &&
         origin != null &&
         !_isPhoneAsServerHost(origin.host, phoneIp);
 
@@ -104,7 +105,7 @@ class CredentialsListScreen extends StatelessWidget {
           const SnackBar(
             content: Text(
               'В QR указан 127.0.0.1 — с телефона сервер на компьютере так не найти. '
-              'На ПК в client/index.html выставьте baseUrl: http://<IP_этого_Mac_в_Wi‑Fi>:8080, '
+              'На ПК в настройках расширения выставьте relay URL: http://<IP_этого_Mac_в_Wi‑Fi>:8081, '
               'перезагрузите страницу и отсканируйте новый QR.',
             ),
             duration: Duration(seconds: 12),
@@ -136,6 +137,7 @@ class CredentialsListScreen extends StatelessWidget {
           headers: {'Content-Type': 'application/json; charset=utf-8'},
           body: jsonEncode({
             'url': siteUrl,
+            'service_name': cred.serviceName,
             'login': cred.login.trim(),
             'password': cred.password,
           }),
@@ -161,7 +163,7 @@ class CredentialsListScreen extends StatelessWidget {
         final os = e.osError;
         final refused = os?.errorCode == 61 || os?.errorCode == 111;
         final msg = refused
-            ? 'Порт закрыт: ${uri.host}:${uri.port}. Запущен node server.js на Mac? Файрвол не блокирует 8080?'
+            ? 'Порт закрыт: ${uri.host}:${uri.port}. Запущен node server.js на Mac? Файрвол не блокирует 8081?'
             : _networkErrorHint(e, uri.host);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(msg), duration: const Duration(seconds: 12)),
@@ -209,7 +211,9 @@ class CredentialsListScreen extends StatelessWidget {
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('HTTP ${response.statusCode}: ${response.body}')),
+          SnackBar(
+            content: Text('HTTP ${response.statusCode}: ${response.body}'),
+          ),
         );
       }
     } on SocketException catch (e) {
@@ -226,8 +230,90 @@ class CredentialsListScreen extends StatelessWidget {
       );
     } catch (e) {
       if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Request failed: $e')));
+    }
+  }
+
+  Future<void> _sendAllViaRelay(BuildContext context) async {
+    final sessionFlow = context.read<SessionFlowNotifier>();
+    final repository = context.read<CredentialsRepository>();
+    final device = context.read<DeviceAddressService>();
+
+    final origin = sessionFlow.relayOrigin;
+    final sessionId = sessionFlow.pendingSessionId;
+    if (origin == null || sessionId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Request failed: $e')),
+        const SnackBar(content: Text('Сначала отсканируйте QR расширения.')),
+      );
+      return;
+    }
+
+    final phoneIp = await device.getWifiIpv4();
+    if (_isPhoneAsServerHost(origin.host, phoneIp)) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'QR указывает на это устройство. Нужен QR с relay на Mac/ПК.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final uri = origin.replace(
+      path: '/request',
+      queryParameters: {'session': sessionId},
+    );
+    final credentials = await repository.listDecrypted();
+    final ready = credentials
+        .where((c) => c.url.trim().isNotEmpty && (c.password ?? '').isNotEmpty)
+        .toList();
+
+    if (ready.isEmpty) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Нет записей с URL, логином и паролем для отправки.'),
+        ),
+      );
+      return;
+    }
+
+    var sent = 0;
+    try {
+      for (final cred in ready) {
+        final response = await _postToLan(
+          uri,
+          headers: {'Content-Type': 'application/json; charset=utf-8'},
+          body: jsonEncode({
+            'url': cred.url.trim(),
+            'service_name': cred.serviceName,
+            'login': cred.login.trim(),
+            'password': cred.password,
+          }),
+        );
+        if (response.statusCode != 200) {
+          throw HttpException(
+            'HTTP ${response.statusCode}: ${response.body}',
+            uri: uri,
+          );
+        }
+        sent += 1;
+      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Отправлено записей на расширение: $sent.')),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_networkErrorHint(e, uri.host)),
+          duration: const Duration(seconds: 12),
+        ),
       );
     }
   }
@@ -247,8 +333,15 @@ class CredentialsListScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ListTile(
-                title: Text(c.url, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(c.login),
+                title: Text(
+                  c.serviceName ?? c.url,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(
+                  c.serviceName == null ? c.login : '${c.login}\n${c.url}',
+                ),
+                isThreeLine: c.serviceName != null,
               ),
               ListTile(
                 leading: const Icon(Icons.send),
@@ -263,8 +356,14 @@ class CredentialsListScreen extends StatelessWidget {
                 },
               ),
               ListTile(
-                leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
-                title: Text('Delete', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                leading: Icon(
+                  Icons.delete_outline,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: Text(
+                  'Delete',
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final ok = await showDialog<bool>(
@@ -315,7 +414,7 @@ class CredentialsListScreen extends StatelessWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text(
-                      'Сессия сохранена. Нажмите на учётную запись → «Отправить на сервер». '
+                      'Сессия сохранена. Нажмите «Отправить все» или выберите одну запись. '
                       'Если списка нет — сначала «+» и добавьте логин/пароль.',
                     ),
                     duration: Duration(seconds: 9),
@@ -336,10 +435,7 @@ class CredentialsListScreen extends StatelessWidget {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(
-                  notifier.error!,
-                  textAlign: TextAlign.center,
-                ),
+                child: Text(notifier.error!, textAlign: TextAlign.center),
               ),
             );
           }
@@ -351,11 +447,15 @@ class CredentialsListScreen extends StatelessWidget {
                 MaterialBanner(
                   content: Text(
                     'Сессия: ${session.pendingSessionId}\n'
-                    'Нажмите на строку с логином → «Отправить на сервер». '
+                    'Нажмите «Отправить все» или выберите одну запись. '
                     'Один скан QR данные на Mac не передаёт.',
                   ),
                   leading: const Icon(Icons.link),
                   actions: [
+                    TextButton(
+                      onPressed: () => _sendAllViaRelay(context),
+                      child: const Text('Отправить все'),
+                    ),
                     TextButton(
                       onPressed: () => session.clearSession(),
                       child: const Text('Сбросить'),
@@ -370,7 +470,7 @@ class CredentialsListScreen extends StatelessWidget {
                           child: Text(
                             session.pendingSessionId != null
                                 ? 'Нет учётных записей. Нажмите «+», добавьте логин/пароль, '
-                                    'затем откройте запись и «Отправить на сервер».'
+                                      'затем вернитесь к этой сессии и нажмите «Отправить все».'
                                 : 'Нет записей.\nНажмите «+», чтобы добавить.',
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.bodyLarge,
@@ -388,26 +488,33 @@ class CredentialsListScreen extends StatelessWidget {
                             background: Container(
                               alignment: Alignment.centerRight,
                               padding: const EdgeInsets.only(right: 20),
-                              color: Theme.of(context).colorScheme.errorContainer,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.errorContainer,
                               child: Icon(
                                 Icons.delete,
-                                color: Theme.of(context).colorScheme.onErrorContainer,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onErrorContainer,
                               ),
                             ),
-                            onDismissed: (_) =>
-                                context.read<CredentialsNotifier>().delete(c.id),
+                            onDismissed: (_) => context
+                                .read<CredentialsNotifier>()
+                                .delete(c.id),
                             child: ListTile(
                               title: Text(
-                                c.url,
+                                c.serviceName ?? c.url,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              subtitle: Text(c.login),
-                              onTap: () => _showCredentialActions(
-                                context,
-                                c,
-                                session,
+                              subtitle: Text(
+                                c.serviceName == null
+                                    ? c.login
+                                    : '${c.login}\n${c.url}',
                               ),
+                              isThreeLine: c.serviceName != null,
+                              onTap: () =>
+                                  _showCredentialActions(context, c, session),
                             ),
                           );
                         },
@@ -420,9 +527,7 @@ class CredentialsListScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
           await Navigator.of(context).push<void>(
-            MaterialPageRoute(
-              builder: (_) => const AddCredentialScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const AddCredentialScreen()),
           );
         },
         child: const Icon(Icons.add),

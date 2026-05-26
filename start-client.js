@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 /**
- * Password Manager - Клиентский сервер
- * Запускает простой HTTP сервер для статических файлов клиента
+ * Password Manager - Extension UI сервер
+ * Запускает простой HTTP сервер для статических файлов extension-модуля
  * 
  * Использование:
  *   node start-client.js
@@ -15,20 +15,20 @@ const path = require('path');
 const { exec } = require('child_process');
 
 const PORT = 3000;
-const CLIENT_DIR = path.join(__dirname, 'client');
+const CLIENT_DIR = path.join(__dirname, 'extension');
 
-// Проверяем существование папки client
+// Проверяем существование папки extension
 if (!fs.existsSync(CLIENT_DIR)) {
-    console.error('\n❌ Ошибка: Папка "client" не найдена!');
-    console.error('   Создайте папку client и поместите туда index.html\n');
+    console.error('\n❌ Ошибка: Папка "extension" не найдена!');
+    console.error('   Создайте папку extension и поместите туда index.html\n');
     process.exit(1);
 }
 
 // Проверяем наличие index.html
 const indexPath = path.join(CLIENT_DIR, 'index.html');
 if (!fs.existsSync(indexPath)) {
-    console.error('\n❌ Ошибка: Файл client/index.html не найден!');
-    console.error('   Убедитесь, что index.html находится в папке client\n');
+    console.error('\n❌ Ошибка: Файл extension/index.html не найден!');
+    console.error('   Убедитесь, что index.html находится в папке extension\n');
     process.exit(1);
 }
 
