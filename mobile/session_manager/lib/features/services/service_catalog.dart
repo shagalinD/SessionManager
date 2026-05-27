@@ -25,7 +25,11 @@ const serviceCatalog = <ServiceEntry>[
   ServiceEntry(name: 'Google', url: 'https://accounts.google.com'),
   ServiceEntry(name: 'Microsoft', url: 'https://login.microsoftonline.com'),
   ServiceEntry(name: 'Apple ID', url: 'https://appleid.apple.com'),
-  ServiceEntry(name: 'Yandex', url: 'https://passport.yandex.ru'),
+  ServiceEntry(
+    name: 'Yandex',
+    url:
+        'https://passport.yandex.ru/pwl-yandex/auth/add?retpath=https%3A%2F%2Fid.yandex.ru%2F&noreturn=1&cause=auth',
+  ),
   ServiceEntry(name: 'VK', url: 'https://vk.com'),
   ServiceEntry(name: 'Telegram', url: 'https://web.telegram.org'),
   ServiceEntry(name: 'Slack', url: 'https://slack.com/signin'),

@@ -4,12 +4,77 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Session Manager Options</title>
+  <link rel="stylesheet" href="design-tokens.css">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; margin: 24px; max-width: 760px; }
-    input { width: 100%; padding: 10px; margin: 8px 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
-    button { padding: 10px 14px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; cursor: pointer; }
-    .hint { color: #475569; font-size: 14px; }
-    .status { margin-top: 8px; font-size: 14px; }
+    body {
+      max-width: 760px;
+      margin: var(--space-xl);
+    }
+
+    h1 {
+      margin-bottom: var(--space-md);
+    }
+
+    label {
+      display: block;
+      margin-top: var(--space-md);
+      margin-bottom: var(--space-xs);
+      font-weight: var(--font-weight-medium);
+      color: var(--color-text-primary);
+    }
+
+    input {
+      width: 100%;
+      padding: var(--space-sm);
+      margin-bottom: var(--space-md);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-md);
+      background-color: var(--color-surface-secondary);
+      color: var(--color-text-primary);
+      font-family: var(--font-family-base);
+      font-size: var(--font-size-base);
+      transition: all var(--transition-base);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+    }
+
+    input::placeholder {
+      color: var(--color-text-tertiary);
+    }
+
+    .button-group {
+      display: flex;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .button-group button {
+      flex: 1;
+    }
+
+    .hint {
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .status {
+      margin-top: var(--space-sm);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .status.success {
+      color: var(--color-success);
+    }
+
+    .status.error {
+      color: var(--color-error);
+    }
   </style>
 </head>
 <body>
@@ -19,8 +84,10 @@
   <label for="relayBaseUrl">Relay Base URL</label>
   <input id="relayBaseUrl" type="text" placeholder="http://192.168.1.15:8081">
 
-  <button id="saveBtn">Сохранить</button>
-  <button id="autoBtn">Определить автоматически</button>
+  <div class="button-group">
+    <button id="saveBtn" class="btn">Сохранить</button>
+    <button id="autoBtn" class="btn btn-secondary">Определить автоматически</button>
+  </div>
   <p class="status" id="status"></p>
 
   <script src="options.js"></script>

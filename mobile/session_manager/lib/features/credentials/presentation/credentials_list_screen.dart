@@ -333,6 +333,12 @@ class CredentialsListScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ListTile(
+                contentPadding: EdgeInsets.symmetric(
+                  vertical: 5,
+                  horizontal: 10,
+                ),
+                shape: BeveledRectangleBorder(),
+
                 title: Text(
                   c.serviceName ?? c.url,
                   maxLines: 1,
@@ -344,6 +350,12 @@ class CredentialsListScreen extends StatelessWidget {
                 isThreeLine: c.serviceName != null,
               ),
               ListTile(
+                contentPadding: EdgeInsets.symmetric(
+                  vertical: 5,
+                  horizontal: 10,
+                ),
+                shape: BeveledRectangleBorder(),
+
                 leading: const Icon(Icons.send),
                 title: Text(
                   session.pendingSessionId != null
@@ -356,6 +368,11 @@ class CredentialsListScreen extends StatelessWidget {
                 },
               ),
               ListTile(
+                contentPadding: EdgeInsets.symmetric(
+                  vertical: 5,
+                  horizontal: 10,
+                ),
+                shape: BeveledRectangleBorder(),
                 leading: Icon(
                   Icons.delete_outline,
                   color: Theme.of(context).colorScheme.error,
@@ -396,7 +413,9 @@ class CredentialsListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('Session Manager'),
         actions: [
@@ -426,111 +445,327 @@ class CredentialsListScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Consumer<CredentialsNotifier>(
-        builder: (context, notifier, _) {
-          if (notifier.loading && notifier.items.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (notifier.error != null) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(notifier.error!, textAlign: TextAlign.center),
-              ),
-            );
-          }
-          final session = context.watch<SessionFlowNotifier>();
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (session.pendingSessionId != null)
-                MaterialBanner(
-                  content: Text(
-                    'Сессия: ${session.pendingSessionId}\n'
-                    'Нажмите «Отправить все» или выберите одну запись. '
-                    'Один скан QR данные на Mac не передаёт.',
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF0C172D), Color(0xFF141E39)],
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Consumer<CredentialsNotifier>(
+            builder: (context, notifier, _) {
+              if (notifier.loading && notifier.items.isEmpty) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (notifier.error != null) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(notifier.error!, textAlign: TextAlign.center),
                   ),
-                  leading: const Icon(Icons.link),
-                  actions: [
-                    TextButton(
-                      onPressed: () => _sendAllViaRelay(context),
-                      child: const Text('Отправить все'),
+                );
+              }
+              final session = context.watch<SessionFlowNotifier>();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 70),
+                  _OverviewCard(theme: theme),
+                  if (session.pendingSessionId != null)
+                    _SessionBannerCard(
+                      theme: theme,
+                      pendingSessionId: session.pendingSessionId!,
+                      onSendAll: () => _sendAllViaRelay(context),
+                      onClear: () => session.clearSession(),
                     ),
-                    TextButton(
-                      onPressed: () => session.clearSession(),
-                      child: const Text('Сбросить'),
-                    ),
-                  ],
-                ),
-              Expanded(
-                child: notifier.items.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            session.pendingSessionId != null
-                                ? 'Нет учётных записей. Нажмите «+», добавьте логин/пароль, '
-                                      'затем вернитесь к этой сессии и нажмите «Отправить все».'
-                                : 'Нет записей.\nНажмите «+», чтобы добавить.',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyLarge,
-                          ),
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        itemCount: notifier.items.length,
-                        itemBuilder: (context, index) {
-                          final c = notifier.items[index];
-                          return Dismissible(
-                            key: ValueKey(c.id),
-                            direction: DismissDirection.endToStart,
-                            background: Container(
-                              alignment: Alignment.centerRight,
-                              padding: const EdgeInsets.only(right: 20),
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.errorContainer,
-                              child: Icon(
-                                Icons.delete,
-                                color: Theme.of(
+                  Expanded(
+                    child: notifier.items.isEmpty
+                        ? _EmptyCredentialsView(
+                            theme: theme,
+                            hasPendingSession: session.pendingSessionId != null,
+                            onAdd: () async {
+                              await Navigator.of(context).push<void>(
+                                MaterialPageRoute(
+                                  builder: (_) => const AddCredentialScreen(),
+                                ),
+                              );
+                            },
+                          )
+                        : _CredentialListView(
+                            theme: theme,
+                            items: notifier.items,
+                            session: session,
+                            onSelect: (credential, sessionFlow) =>
+                                _showCredentialActions(
                                   context,
-                                ).colorScheme.onErrorContainer,
-                              ),
-                            ),
-                            onDismissed: (_) => context
+                                  credential,
+                                  sessionFlow,
+                                ),
+                            onDelete: (credentialId) => context
                                 .read<CredentialsNotifier>()
-                                .delete(c.id),
-                            child: ListTile(
-                              title: Text(
-                                c.serviceName ?? c.url,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text(
-                                c.serviceName == null
-                                    ? c.login
-                                    : '${c.login}\n${c.url}',
-                              ),
-                              isThreeLine: c.serviceName != null,
-                              onTap: () =>
-                                  _showCredentialActions(context, c, session),
-                            ),
-                          );
-                        },
-                      ),
-              ),
-            ],
-          );
-        },
+                                .delete(credentialId),
+                          ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
           await Navigator.of(context).push<void>(
             MaterialPageRoute(builder: (_) => const AddCredentialScreen()),
           );
         },
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: const Text('Добавить'),
+      ),
+    );
+  }
+}
+
+class _OverviewCard extends StatelessWidget {
+  const _OverviewCard({required this.theme});
+
+  final ThemeData theme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 24, 8, 12),
+      child: Card(
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Управление сессиями',
+                      style: theme.textTheme.headlineLarge,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Сканируйте QR, добавляйте записи и отправляйте данные безопасно.',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Icon(Icons.lock, size: 32, color: theme.colorScheme.primary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SessionBannerCard extends StatelessWidget {
+  const _SessionBannerCard({
+    required this.theme,
+    required this.pendingSessionId,
+    required this.onSendAll,
+    required this.onClear,
+  });
+
+  final ThemeData theme;
+  final String pendingSessionId;
+  final VoidCallback onSendAll;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Card(
+        elevation: 3,
+        // shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.link),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Сессия: $pendingSessionId',
+                      style: theme.textTheme.titleLarge,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Нажмите «Отправить все» или выберите одну запись. Один скан QR данные на Mac не передаёт.',
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  FilledButton(
+                    onPressed: onSendAll,
+                    child: const Text('Отправить все'),
+                  ),
+                  OutlinedButton(
+                    onPressed: onClear,
+                    child: const Text('Сбросить'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyCredentialsView extends StatelessWidget {
+  const _EmptyCredentialsView({
+    required this.theme,
+    required this.hasPendingSession,
+    required this.onAdd,
+  });
+
+  final ThemeData theme;
+  final bool hasPendingSession;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              hasPendingSession
+                  ? 'Нет учётных записей. Нажмите «+», добавьте логин/пароль, затем вернитесь к этой сессии и нажмите «Отправить все».'
+                  : 'Нет записей. Нажмите «+», чтобы добавить.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: onAdd,
+              child: const Text('Добавить запись'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CredentialListView extends StatelessWidget {
+  const _CredentialListView({
+    required this.theme,
+    required this.items,
+    required this.session,
+    required this.onSelect,
+    required this.onDelete,
+  });
+
+  final ThemeData theme;
+  final List<Credential> items;
+  final SessionFlowNotifier session;
+  final void Function(Credential credential, SessionFlowNotifier session)
+  onSelect;
+  final void Function(String credentialId) onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final credential = items[index];
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: Dismissible(
+            key: ValueKey(credential.id),
+            direction: DismissDirection.endToStart,
+            background: Container(
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.only(right: 20),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.errorContainer,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Icon(
+                Icons.delete,
+                color: theme.colorScheme.onErrorContainer,
+              ),
+            ),
+            onDismissed: (_) => onDelete(credential.id),
+            child: _CredentialItem(
+              credential: credential,
+              theme: theme,
+              onTap: () => onSelect(credential, session),
+              onDelete: () => onDelete(credential.id),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CredentialItem extends StatelessWidget {
+  const _CredentialItem({
+    required this.credential,
+    required this.theme,
+    required this.onTap,
+    required this.onDelete,
+  });
+
+  final Credential credential;
+  final ThemeData theme;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: ListTile(
+        horizontalTitleGap: 5,
+        contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 15),
+        title: Text(
+          credential.serviceName ?? credential.url,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.titleLarge,
+        ),
+        subtitle: Text(
+          credential.serviceName == null
+              ? credential.login
+              : '${credential.login}\n${credential.url}',
+          style: theme.textTheme.bodyMedium,
+        ),
+        isThreeLine: credential.serviceName != null,
+        trailing: Icon(
+          Icons.chevron_right,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        onTap: onTap,
       ),
     );
   }

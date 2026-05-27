@@ -28,7 +28,7 @@ const KNOWN_LOGIN_URLS_BY_SERVICE = {
   "google": "https://accounts.google.com",
   "microsoft": "https://login.microsoftonline.com",
   "apple id": "https://appleid.apple.com/sign-in",
-  "yandex": "https://passport.yandex.ru/auth",
+  "yandex": "https://passport.yandex.ru/pwl-yandex/auth/add?retpath=https%3A%2F%2Fid.yandex.ru%2F&noreturn=1&cause=auth",
   "vk": "https://id.vk.com/auth",
   "telegram": "https://web.telegram.org",
   "slack": "https://slack.com/signin",
@@ -157,6 +157,10 @@ async function findLoginTargetWithRetries(tabId) {
   return lastResponse;
 }
 
+async function collectPageDetails(tabId) {
+  return sendMessageToTab(tabId, { type: "COLLECT_PAGE_DETAILS" });
+}
+
 function waitForTabComplete(tabId) {
   return new Promise((resolve) => {
     let settled = false;
@@ -245,6 +249,13 @@ async function openAndFillDetached(payload) {
 
   waitForTabComplete(tab.id)
     .then(async () => {
+      const initialDetails = await collectPageDetails(tab.id);
+      console.log("[SessionManager] page details", {
+        tabId: tab.id,
+        url: startUrl,
+        details: initialDetails,
+      });
+
       const firstLoginTarget = await findLoginTargetWithRetries(tab.id);
       if (firstLoginTarget?.alreadySignedIn) {
         return {

@@ -59,14 +59,20 @@ class _AddCredentialScreenState extends State<AddCredentialScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Add credential')),
+      appBar: AppBar(title: const Text('Добавить запись')),
       body: SafeArea(
         child: Form(
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              Text(
+                'Выберите сервис из подсказок, заполните логин и пароль. После сохранения запись появится в общем списке.',
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 20),
               Autocomplete<ServiceEntry>(
                 displayStringForOption: (option) => option.name,
                 optionsBuilder: (value) => searchServices(value.text),
@@ -84,7 +90,7 @@ class _AddCredentialScreenState extends State<AddCredentialScreen> {
                         controller: textController,
                         focusNode: focusNode,
                         decoration: const InputDecoration(
-                          labelText: 'Service',
+                          labelText: 'Сервис',
                           hintText: 'GitHub, Figma, Notion...',
                         ),
                         textInputAction: TextInputAction.next,
@@ -92,10 +98,10 @@ class _AddCredentialScreenState extends State<AddCredentialScreen> {
                         onChanged: (_) => _selectedService = null,
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) {
-                            return 'Enter service name';
+                            return 'Укажите название сервиса';
                           }
                           if (_selectedService == null) {
-                            return 'Choose service from suggestions';
+                            return 'Выберите сервис из списка';
                           }
                           return null;
                         },
@@ -106,6 +112,7 @@ class _AddCredentialScreenState extends State<AddCredentialScreen> {
                     alignment: Alignment.topLeft,
                     child: Material(
                       elevation: 4,
+                      borderRadius: BorderRadius.circular(16),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxHeight: 280),
                         child: ListView.builder(
@@ -129,20 +136,20 @@ class _AddCredentialScreenState extends State<AddCredentialScreen> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _loginController,
-                decoration: const InputDecoration(labelText: 'Login'),
+                decoration: const InputDecoration(labelText: 'Логин'),
                 autocorrect: false,
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Enter login';
+                  if (v == null || v.trim().isEmpty) return 'Укажите логин';
                   return null;
                 },
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _passwordController,
-                decoration: const InputDecoration(labelText: 'Password'),
+                decoration: const InputDecoration(labelText: 'Пароль'),
                 obscureText: true,
                 validator: (v) {
-                  if (v == null || v.isEmpty) return 'Enter password';
+                  if (v == null || v.isEmpty) return 'Укажите пароль';
                   return null;
                 },
               ),
@@ -155,7 +162,7 @@ class _AddCredentialScreenState extends State<AddCredentialScreen> {
                         width: 22,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Save'),
+                    : const Text('Сохранить', style: TextStyle(fontSize: 16)),
               ),
             ],
           ),

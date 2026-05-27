@@ -4,61 +4,54 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Password Manager - QR Session</title>
+  <link rel="stylesheet" href="design-tokens.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, var(--color-background) 0%, var(--color-surface) 100%);
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 20px;
+      padding: var(--space-lg);
     }
 
-    /* Основной контейнер */
     .container {
-      background: white;
-      border-radius: 20px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      background: var(--color-surface);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
       max-width: 500px;
       width: 100%;
-      padding: 40px 30px;
-      transition: all 0.3s ease;
+      padding: var(--space-xl);
+      transition: all var(--transition-base);
+      border: 1px solid var(--color-border-light);
     }
 
-    /* Заголовки */
     h1 {
-      font-size: 28px;
-      color: #333;
-      margin-bottom: 10px;
+      font-size: var(--font-size-2xl);
+      color: var(--color-text-primary);
+      margin-bottom: var(--space-xs);
       text-align: center;
     }
 
     .subtitle {
       text-align: center;
-      color: #666;
-      margin-bottom: 30px;
-      font-size: 14px;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-lg);
+      font-size: var(--font-size-sm);
     }
 
-    /* QR секция */
     .qr-section {
       text-align: center;
-      margin: 20px 0;
+      margin: var(--space-lg) 0;
     }
 
     .qr-wrap {
       display: inline-block;
-      padding: 20px;
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      padding: var(--space-lg);
+      background: var(--color-surface-secondary);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--color-border-default);
     }
 
     .qr-wrap img {
@@ -69,49 +62,237 @@
     }
 
     .qr-info {
-      margin-top: 20px;
-      color: #666;
-      font-size: 13px;
-      background: #f8f9fa;
-      padding: 12px;
-      border-radius: 8px;
+      margin-top: var(--space-lg);
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-xs);
+      background: var(--color-surface-tertiary);
+      padding: var(--space-sm);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-default);
     }
 
     .qr-info code {
-      background: #e9ecef;
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 12px;
+      background: var(--color-background);
+      color: var(--color-primary-light);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-xs);
       word-break: break-all;
     }
 
-    /* Кнопки */
     .btn {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: var(--color-primary);
       color: white;
       border: none;
-      padding: 12px 24px;
-      border-radius: 8px;
-      font-size: 16px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-base);
       cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
+      transition: all var(--transition-base);
       width: 100%;
-      font-weight: 600;
+      font-weight: var(--font-weight-semibold);
     }
 
     .btn:hover {
+      background: var(--color-primary-hover);
+      box-shadow: var(--shadow-md);
       transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
     }
 
     .btn:active {
+      background: var(--color-primary-active);
       transform: translateY(0);
     }
 
-    .btn-secondary {
-      background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
-      margin-top: 15px;
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
+
+    .btn-secondary {
+      background: var(--color-surface-secondary);
+      color: var(--color-text-primary);
+      border: 1px solid var(--color-border-default);
+      margin-top: var(--space-md);
+    }
+
+    .btn-secondary:hover {
+      background: var(--color-surface-tertiary);
+      border-color: var(--color-border-strong);
+    }
+
+    .credentials-list {
+      margin-top: var(--space-lg);
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .credential-card {
+      background: var(--color-surface-secondary);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+      transition: all var(--transition-base);
+      border: 1px solid var(--color-border-light);
+    }
+
+    .credential-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--color-border-default);
+      background: var(--color-surface-tertiary);
+    }
+
+    .credential-url-block {
+      margin-bottom: var(--space-md);
+      padding: var(--space-md);
+      background: var(--color-background);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-md);
+      text-align: left;
+    }
+
+    .credential-url-block .url-label {
+      display: block;
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--color-text-tertiary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .credential-url-block .url-text {
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-primary-light);
+      word-break: break-all;
+      line-height: var(--line-height-relaxed);
+      font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    }
+
+    .credential-url-block .url-text a {
+      color: var(--color-primary-light);
+      text-decoration: underline;
+    }
+
+    .credential-url-block .url-empty {
+      color: var(--color-text-muted);
+      font-weight: var(--font-weight-medium);
+      font-size: var(--font-size-sm);
+    }
+
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--color-border-light);
+    }
+
+    .field-row:last-child {
+      border-bottom: none;
+    }
+
+    .field-label {
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text-secondary);
+      min-width: 60px;
+      font-size: var(--font-size-sm);
+    }
+
+    .field-value {
+      flex: 1;
+      margin: 0 var(--space-sm);
+      font-family: 'Courier New', monospace;
+      font-size: var(--font-size-sm);
+      filter: blur(5px);
+      transition: filter var(--transition-base);
+      cursor: pointer;
+      user-select: none;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface);
+      color: var(--color-text-primary);
+    }
+
+    .field-value:hover {
+      filter: blur(0);
+      background: var(--color-primary);
+      color: white;
+    }
+
+    .copy-btn {
+      background: var(--color-success);
+      color: white;
+      border: none;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: var(--font-size-xs);
+      transition: all var(--transition-base);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .copy-btn:hover {
+      background: var(--color-success);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .counter {
+      background: var(--color-primary);
+      color: white;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-full);
+      font-size: var(--font-size-xs);
+      display: inline-block;
+      margin-bottom: var(--space-md);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .error-section {
+      text-align: center;
+    }
+
+    .error-section h2 {
+      color: var(--color-error);
+      margin: var(--space-md) 0;
+    }
+
+    .error-text {
+      color: var(--color-text-secondary);
+      margin: var(--space-md) 0;
+      font-size: var(--font-size-sm);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Session Manager</h1>
+    <p class="subtitle">QR-сессия и данные с relay</p>
+
+    <section class="qr-section" id="qrSection">
+      <div class="qr-wrap">
+        <img id="qrcodeImg" alt="QR session" />
+      </div>
+      <p class="qr-info" id="qrUrl"></p>
+    </section>
+
+    <section id="successSection">
+      <button id="loginAllBtn" class="btn" disabled>Открыть и войти во все</button>
+      <div id="credentialsList" class="credentials-list"></div>
+    </section>
+
+    <section class="error-section" id="errorSection">
+      <h2>Ошибка загрузки</h2>
+      <p class="error-text" id="errorText"></p>
+      <button id="retryBtn" class="btn">Повторить</button>
+    </section>
+  </main>
+
+  <script src="index.js"></script>
+</body>
+</html>
 
     /* Список паролей */
     .credentials-list {
