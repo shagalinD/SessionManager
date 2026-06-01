@@ -20,7 +20,7 @@ class AppTheme {
   static const Color _borderLight = Color(0xFF334155);
   static const Color _borderDefault = Color(0xFF475569);
 
-  static ThemeData light() {
+  static ThemeData dark() {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
@@ -254,11 +254,5 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
-  }
-
-  static ThemeData dark() {
-    // For now, dark theme is the same as light theme
-    // since we're focusing on a dark-first design
-    return light();
   }
 }
