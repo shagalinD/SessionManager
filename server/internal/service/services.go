@@ -8,6 +8,7 @@ import (
 
 type Services struct {
 	AuthService *AuthService
+	SessionService *SessionService
 }
 
 func serviceError(err error, message string) error {
