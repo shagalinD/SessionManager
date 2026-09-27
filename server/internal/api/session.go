@@ -71,7 +71,7 @@ func (h *SessionHandler) GetQR(w http.ResponseWriter, r *http.Request) {
     w.Write(png)
 }
 
-// PostCredential — POST /request?session=ID
+// PostCredential — POST /credentials?session=ID
 func (h *SessionHandler) PostCredential(w http.ResponseWriter, r *http.Request) {
     sessionID := r.URL.Query().Get("session")
     if sessionID == "" {
@@ -79,20 +79,17 @@ func (h *SessionHandler) PostCredential(w http.ResponseWriter, r *http.Request) 
         return
     }
 
-    var cred dto.Credential
+    var cred []dto.Credential
     if err := json.NewDecoder(r.Body).Decode(&cred); err != nil {
         http.Error(w, "invalid JSON", http.StatusBadRequest)
         return
     }
 
-    if cred.Login == "" || cred.Password == "" {
-        http.Error(w, "login and password are required", http.StatusBadRequest)
-        return
-    }
+		for _, c := range cred {
+			c.CreatedAt = time.Now()
+		}
 
-    cred.CreatedAt = time.Now()
-
-    if err := h.Service.AddCredential(sessionID, mapCredentialToDomain(cred)); err != nil {
+    if err := h.Service.AddCredentials(sessionID, mapCredentialSliceToDomain(cred)); err != nil {
         httpresponse.WriteErrorResponse(w, nil, err)
         return
     }
@@ -104,7 +101,7 @@ func (h *SessionHandler) PostCredential(w http.ResponseWriter, r *http.Request) 
     })
 }
 
-// GetCredentials — GET /get?session=ID
+// GetCredentials — GET /credentials?session=ID
 func (h *SessionHandler) GetCredentials(w http.ResponseWriter, r *http.Request) {
     sessionID := r.URL.Query().Get("session")
     if sessionID == "" {
@@ -152,4 +149,12 @@ func mapCredentialSliceToDTO(creds []domain.Credential) []dto.Credential {
 		dtoCreds = append(dtoCreds, mapCredentialToDTO(cred))
 	}
 	return dtoCreds
+}
+
+func mapCredentialSliceToDomain(creds []dto.Credential) []domain.Credential {
+	var domainCreds []domain.Credential
+	for _, cred := range creds {
+		domainCreds = append(domainCreds, mapCredentialToDomain(cred))
+	}
+	return domainCreds
 }

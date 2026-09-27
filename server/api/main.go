@@ -16,6 +16,7 @@ import (
 	"github.com/shagalinD/session_manager/internal/api/middleware"
 	"github.com/shagalinD/session_manager/internal/config"
 	repository "github.com/shagalinD/session_manager/internal/repository/postgres"
+	cache "github.com/shagalinD/session_manager/internal/repository/redis"
 	"github.com/shagalinD/session_manager/internal/service"
 	"github.com/shagalinD/session_manager/pkg/logger"
 )
@@ -31,9 +32,22 @@ func configHandlers(dbpool *pgxpool.Pool, logger *slog.Logger, redisClient *redi
 		S:      authService,
 		Logger: logger,
 	}
-	
+
+	sessionService := &service.SessionService{
+		SessionStore: &cache.RedisStorage{
+			Client: redisClient,
+			Ctx:    context.Background(),
+			Logger: logger,
+		},
+	}
+	sessionHandler := &api.SessionHandler{
+		Service: sessionService,
+		SessionTTL: config.AppConfig.Server.SessionTTL,
+	}
+
 	return api.Handlers{
 		AuthHandler: authHandler,
+		SessionHandler: sessionHandler,
 	}
 }
 
@@ -57,6 +71,11 @@ func assignHandlers(mx *http.ServeMux, h api.Handlers, _ *middleware.Middlewares
 	mx.HandleFunc("POST /auth/register", h.AuthHandler.Register)
 	mx.HandleFunc("POST /auth/login", h.AuthHandler.Login)
 	mx.HandleFunc("POST /auth/refresh", h.AuthHandler.RefreshTokens)
+
+	mx.HandleFunc("POST /api/session", h.SessionHandler.CreateSession)
+	mx.HandleFunc("GET /api/qr", h.SessionHandler.GetQR)
+	mx.HandleFunc("POST /api/credentials", h.SessionHandler.PostCredential)
+	mx.HandleFunc("GET /api/credentials", h.SessionHandler.GetCredentials)
 }
 
 func main() {

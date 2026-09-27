@@ -1,4 +1,4 @@
-package redis
+package cache
 
 import (
 	"context"
@@ -15,18 +15,39 @@ import (
 
 var _ domain.SessionStore = (*RedisStorage)(nil)
 
-var addCredentialScript = redis.NewScript(`
+var addCredentialsScript = redis.NewScript(`
 if redis.call('EXISTS', KEYS[1]) == 0 then
     return 'NOT_FOUND'
 end
-redis.call('RPUSH', KEYS[1], ARGV[1])
+
+local raw = redis.call('GET', KEYS[1])
+if not raw or raw == '' or raw == 'null' then
+    raw = '[]'
+end
+
+local body = raw:sub(2, -2)
+local parts = {}
+if body ~= '' then
+    table.insert(parts, body)
+end
+
+for i = 1, #ARGV do
+    table.insert(parts, ARGV[i])
+end
+
+if #parts == 0 then
+    redis.call('SET', KEYS[1], '[]')
+    return 'OK'
+end
+
+redis.call('SET', KEYS[1], '[' .. table.concat(parts, ',') .. ']')
 return 'OK'
 `)
 
 type RedisStorage struct {
-	client *redis.Client
-	ctx    context.Context
-	logger *slog.Logger
+	Client *redis.Client
+	Ctx    context.Context
+	Logger *slog.Logger
 }
 
 // sessionKey формирует ключ для сессии
@@ -41,31 +62,38 @@ func (s *RedisStorage) CreateSession(id string, ttl time.Duration) error {
 		return err
 	}
 
-	return s.client.Set(s.ctx, sessionKey(id), data, ttl).Err()
+	return s.Client.Set(s.Ctx, sessionKey(id), data, ttl).Err()
 }
 
 func (s *RedisStorage) SessionExists(id string) (bool, error) {
-	n, err := s.client.Exists(s.ctx, sessionKey(id)).Result()
+	n, err := s.Client.Exists(s.Ctx, sessionKey(id)).Result()
 	if err != nil {
 		return false, err
 	}
 	return n > 0, nil
 }
 
-// AddCredential добавляет запись в сессию.
-func (s *RedisStorage) AddCredential(sessionID string, cred domain.Credential) error {
-	key := sessionKey(sessionID)
-
-	credJSON, err := json.Marshal(cred)
-	if err != nil {
-		return MapError(fmt.Errorf("failed to marshal credential: %w", err), apperrors.InternalServerError, "Internal server error")
+// AddCredentials добавляет записи в сессию одним Redis-скриптом.
+func (s *RedisStorage) AddCredentials(sessionID string, creds []domain.Credential) error {
+	if len(creds) == 0 {
+		return nil
 	}
 
-	result, err := addCredentialScript.Run(
-		s.ctx,
-		s.client,
+	key := sessionKey(sessionID)
+	args := make([]interface{}, 0, len(creds))
+	for _, cred := range creds {
+		credJSON, err := json.Marshal(cred)
+		if err != nil {
+			return MapError(fmt.Errorf("failed to marshal credential: %w", err), apperrors.InternalServerError, "Internal server error")
+		}
+		args = append(args, string(credJSON))
+	}
+
+	result, err := addCredentialsScript.Run(
+		s.Ctx,
+		s.Client,
 		[]string{key},
-		credJSON,
+		args...,
 	).Result()
 
 	if err != nil {
@@ -85,7 +113,7 @@ func (s *RedisStorage) AddCredential(sessionID string, cred domain.Credential) e
 }
 
 func (s *RedisStorage) GetCredentials(sessionID string) ([]domain.Credential, error) {
-	raw, err := s.client.Get(s.ctx, sessionKey(sessionID)).Bytes()
+	raw, err := s.Client.Get(s.Ctx, sessionKey(sessionID)).Bytes()
 	if err == redis.Nil {
 		return nil, MapError(errors.New("session not found"), apperrors.NotFoundError, "Session not found")
 	}
@@ -102,12 +130,12 @@ func (s *RedisStorage) GetCredentials(sessionID string) ([]domain.Credential, er
 
 // DeleteSession удаляет сессию
 func (s *RedisStorage) DeleteSession(id string) error {
-	return s.client.Del(s.ctx, sessionKey(id)).Err()
+	return s.Client.Del(s.Ctx, sessionKey(id)).Err()
 }
 
 // GetTTL возвращает оставшееся время жизни сессии
 func (s *RedisStorage) GetTTL(id string) (time.Duration, error) {
-	ttl, err := s.client.TTL(s.ctx, sessionKey(id)).Result()
+	ttl, err := s.Client.TTL(s.Ctx, sessionKey(id)).Result()
 	if err != nil {
 		return 0, err
 	}
@@ -119,5 +147,5 @@ func (s *RedisStorage) GetTTL(id string) (time.Duration, error) {
 
 // Close закрывает соединение
 func (s *RedisStorage) Close() error {
-	return s.client.Close()
+	return s.Client.Close()
 }

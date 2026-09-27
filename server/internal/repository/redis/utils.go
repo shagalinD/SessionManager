@@ -1,4 +1,4 @@
-package redis
+package cache
 
 import (
 	"errors"
@@ -6,7 +6,7 @@ import (
 	"github.com/shagalinD/session_manager/pkg/apperrors"
 )
 
-func MapError(err error) error {
+func MapError(err error, code uint, message string) error {
 	if err == nil {
 		return nil
 	}

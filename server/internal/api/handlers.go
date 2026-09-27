@@ -1,6 +1,6 @@
 package api
 
 type Handlers struct {
-	AuthHandler 		*AuthHandler
+	AuthHandler    *AuthHandler
+	SessionHandler *SessionHandler
 }
-

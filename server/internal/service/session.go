@@ -12,6 +12,12 @@ type SessionService struct {
 	SessionStore domain.SessionStore
 }
 
+func (s *SessionService) NewSessionService() domain.SessionService {
+	return &SessionService{
+		SessionStore: s.SessionStore,
+	}
+}
+
 func (s *SessionService) CreateSession(id string, ttl time.Duration) error {
 	return s.SessionStore.CreateSession(id, ttl)
 }
@@ -20,8 +26,8 @@ func (s *SessionService) SessionExists(id string) (bool, error) {
 	return s.SessionStore.SessionExists(id)
 }
 
-func (s *SessionService) AddCredential(sessionID string, cred domain.Credential) error {
-	return s.SessionStore.AddCredential(sessionID, cred)
+func (s *SessionService) AddCredentials(sessionID string, cred []domain.Credential) error {
+	return s.SessionStore.AddCredentials(sessionID, cred)
 }
 
 func (s *SessionService) GetCredentials(sessionID string) ([]domain.Credential, error) {

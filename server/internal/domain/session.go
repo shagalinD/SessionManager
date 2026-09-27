@@ -11,15 +11,16 @@ type Session struct {
 type SessionStore interface {
     CreateSession(id string, ttl time.Duration) error
     SessionExists(id string) (bool, error)
-    AddCredential(sessionID string, cred Credential) error
+    AddCredentials(sessionID string, cred []Credential) error
     GetCredentials(sessionID string) ([]Credential, error)
     DeleteSession(id string) error
     GetTTL(id string) (time.Duration, error)
 }
+
 type SessionService interface {
     CreateSession(id string, ttl time.Duration) error
     SessionExists(id string) (bool, error)
-    AddCredential(sessionID string, cred Credential) error
+    AddCredentials(sessionID string, cred []Credential) error
     GetCredentials(sessionID string) ([]Credential, error)
     DeleteSession(id string) error
     GetTTL(id string) (time.Duration, error)
