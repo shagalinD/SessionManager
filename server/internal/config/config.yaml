@@ -26,7 +26,7 @@ server:
   log_level: 'debug'
   jwt_access_secret: 'my_jwt_access_secret'
   jwt_refresh_secret: 'my_jwt_refresh_secret'
-  port: '8081'
+  port: '8080'
   read_timeout: '5s'
   read_header_timeout: '2s'
   write_timeout: '10s'

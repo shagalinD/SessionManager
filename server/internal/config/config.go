@@ -113,7 +113,7 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("redis.time_to_live", "5m")
 
 	v.SetDefault("server.log_level", "debug")
-	v.SetDefault("server.port", "8081")
+	v.SetDefault("server.port", "8080")
 	v.SetDefault("server.read_timeout", "5s")
 	v.SetDefault("server.read_header_timeout", "2s")
 	v.SetDefault("server.write_timeout", "10s")

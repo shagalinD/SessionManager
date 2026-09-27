@@ -1,4 +1,15 @@
 services:
+  server:
+    build: .
+    ports:
+      - '8081:8081'
+    env_file:
+      - .env
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
   database:
     image: postgres:latest
     environment:
