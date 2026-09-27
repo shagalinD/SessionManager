@@ -36,11 +36,11 @@ for i = 1, #ARGV do
 end
 
 if #parts == 0 then
-    redis.call('SET', KEYS[1], '[]')
+    redis.call('SET', KEYS[1], '[]', 'KEEPTTL')
     return 'OK'
 end
 
-redis.call('SET', KEYS[1], '[' .. table.concat(parts, ',') .. ']')
+redis.call('SET', KEYS[1], '[' .. table.concat(parts, ',') .. ']', 'KEEPTTL')
 return 'OK'
 `)
 
@@ -136,8 +136,11 @@ func (s *RedisStorage) DeleteSession(id string) error {
 // GetTTL возвращает оставшееся время жизни сессии
 func (s *RedisStorage) GetTTL(id string) (time.Duration, error) {
 	ttl, err := s.Client.TTL(s.Ctx, sessionKey(id)).Result()
+	if err == redis.Nil {
+		return 0, MapError(errors.New("session not found"), apperrors.NotFoundError, "Session not found")
+	}
 	if err != nil {
-		return 0, err
+		return 0, MapError(err, apperrors.InternalServerError, "Internal server error")
 	}
 	if ttl < 0 {
 		return 0, MapError(errors.New("session not found"), apperrors.NotFoundError, "Session not found")

@@ -41,7 +41,8 @@ func configHandlers(dbpool *pgxpool.Pool, logger *slog.Logger, redisClient *redi
 		},
 	}
 	sessionHandler := &api.SessionHandler{
-		Service: sessionService,
+		Service:    sessionService,
+		Logger:     logger,
 		SessionTTL: config.AppConfig.Server.SessionTTL,
 	}
 

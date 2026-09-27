@@ -28,7 +28,9 @@ func WriteErrorResponse(w http.ResponseWriter, logger *slog.Logger, err error) {
 			status = http.StatusConflict
 		case apperrors.InternalServerError:
 			status = http.StatusInternalServerError
-			logger.Error("Internal server error", "Message", aerr.Message, "Error", aerr.Err)
+			if logger != nil {
+				logger.Error("Internal server error", "Message", aerr.Message, "Error", aerr.Err)
+			}
 		default:
 			status = http.StatusInternalServerError
 		}
@@ -36,7 +38,9 @@ func WriteErrorResponse(w http.ResponseWriter, logger *slog.Logger, err error) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(status)
 		_ = json.NewEncoder(w).Encode(errorResponse{Error: aerr.Message})
-		logger.Debug("Error response sent", "Status", status, "Message", aerr.Message, "Error", aerr.Err)
+		if logger != nil {
+			logger.Debug("Error response sent", "Status", status, "Message", aerr.Message, "Error", aerr.Err)
+		}
 		return
 	}
 

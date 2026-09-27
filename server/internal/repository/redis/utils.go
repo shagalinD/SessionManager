@@ -6,7 +6,7 @@ import (
 	"github.com/shagalinD/session_manager/pkg/apperrors"
 )
 
-func MapError(err error, code uint, message string) error {
+func MapError(err error, code int, message string) error {
 	if err == nil {
 		return nil
 	}
@@ -18,7 +18,7 @@ func MapError(err error, code uint, message string) error {
 
 	return &apperrors.Errors{
 		Err:     err,
-		Code:    apperrors.InternalServerError,
-		Message: "Internal server error",
+		Code:    code,
+		Message: message,
 	}
 }

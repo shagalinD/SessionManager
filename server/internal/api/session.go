@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -15,7 +16,8 @@ import (
 )
 
 type SessionHandler struct {
-	Service domain.SessionService
+	Service    domain.SessionService
+	Logger     *slog.Logger
 	SessionTTL time.Duration
 }
 
@@ -90,8 +92,8 @@ func (h *SessionHandler) PostCredential(w http.ResponseWriter, r *http.Request) 
 		}
 
     if err := h.Service.AddCredentials(sessionID, mapCredentialSliceToDomain(cred)); err != nil {
-        httpresponse.WriteErrorResponse(w, nil, err)
-        return
+		httpresponse.WriteErrorResponse(w, h.Logger, err)
+		return
     }
 
     w.Header().Set("Content-Type", "application/json")
@@ -111,17 +113,21 @@ func (h *SessionHandler) GetCredentials(w http.ResponseWriter, r *http.Request) 
 
     creds, err := h.Service.GetCredentials(sessionID)
     if err != nil {
-				httpresponse.WriteErrorResponse(w, nil, err)
+			httpresponse.WriteErrorResponse(w, h.Logger, err)
         return
     }
 
-    ttl, _ := h.Service.GetTTL(sessionID)
+    ttl, err := h.Service.GetTTL(sessionID)
+    if err != nil {
+        httpresponse.WriteErrorResponse(w, h.Logger, err)
+        return
+    }
 
     w.Header().Set("Content-Type", "application/json")
     json.NewEncoder(w).Encode(dto.GetCredentialsResponse{
         Credentials: mapCredentialSliceToDTO(creds),
         ExpiresIn:   int(ttl.Seconds()),
-        Count:         len(creds),
+        Count:       len(creds),
     })
 }
 
