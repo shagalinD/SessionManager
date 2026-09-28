@@ -12,6 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
+	docs "github.com/shagalinD/session_manager/api/docs"
 	"github.com/shagalinD/session_manager/internal/api"
 	"github.com/shagalinD/session_manager/internal/api/middleware"
 	"github.com/shagalinD/session_manager/internal/config"
@@ -19,6 +20,7 @@ import (
 	cache "github.com/shagalinD/session_manager/internal/repository/redis"
 	"github.com/shagalinD/session_manager/internal/service"
 	"github.com/shagalinD/session_manager/pkg/logger"
+	httpSwagger "github.com/swaggo/http-swagger"
 )
 
 func configHandlers(dbpool *pgxpool.Pool, logger *slog.Logger, redisClient *redis.Client) api.Handlers {
@@ -77,6 +79,10 @@ func assignHandlers(mx *http.ServeMux, h api.Handlers, _ *middleware.Middlewares
 	mx.HandleFunc("GET /api/qr", h.SessionHandler.GetQR)
 	mx.HandleFunc("POST /api/credentials", h.SessionHandler.PostCredential)
 	mx.HandleFunc("GET /api/credentials", h.SessionHandler.GetCredentials)
+
+	mx.Handle("/swagger/", httpSwagger.Handler(
+		httpSwagger.URL("/swagger/doc.json"),
+	))
 }
 
 func main() {
@@ -115,6 +121,14 @@ func main() {
 		panic(err)
 	}
 	logger.Info("Successfully connected to Redis database!")
+
+	// Swagger metadata
+	docs.SwaggerInfo.Title = "Session Manager API"
+	docs.SwaggerInfo.Description = "Authentication, session and credential management API"
+	docs.SwaggerInfo.Version = "1.0"
+	docs.SwaggerInfo.Host = "localhost:" + config.AppConfig.Server.Port[1:]
+	docs.SwaggerInfo.BasePath = "/"
+	docs.SwaggerInfo.Schemes = []string{"http"}
 
 	// Starting server
 	logger.Info("Starting server on port " + config.AppConfig.Server.Port)

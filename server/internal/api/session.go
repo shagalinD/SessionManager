@@ -27,7 +27,13 @@ func generateSessionID() string {
     return hex.EncodeToString(b)
 }
 
-// CreateSession — POST /api/session
+// CreateSession godoc
+// @Summary Create a new session
+// @Tags session
+// @Produce json
+// @Success 200 {object} dto.CreateSessionResponse
+// @Failure 500 {object} httpresponse.errorResponse
+// @Router /api/session [post]
 func (h *SessionHandler) CreateSession(w http.ResponseWriter, r *http.Request) {
     sessionID := generateSessionID()
 
@@ -43,7 +49,16 @@ func (h *SessionHandler) CreateSession(w http.ResponseWriter, r *http.Request) {
     })
 }
 
-// GetQR — GET /api/qr?session=ID
+// GetQR godoc
+// @Summary Get QR code for a session
+// @Tags session
+// @Produce image/png
+// @Param session query string true "Session identifier"
+// @Success 200 {string} string "PNG image"
+// @Failure 400 {object} httpresponse.errorResponse
+// @Failure 404 {object} httpresponse.errorResponse
+// @Failure 500 {object} httpresponse.errorResponse
+// @Router /api/qr [get]
 func (h *SessionHandler) GetQR(w http.ResponseWriter, r *http.Request) {
     sessionID := r.URL.Query().Get("session")
     if sessionID == "" {
@@ -73,7 +88,18 @@ func (h *SessionHandler) GetQR(w http.ResponseWriter, r *http.Request) {
     w.Write(png)
 }
 
-// PostCredential — POST /credentials?session=ID
+// PostCredential godoc
+// @Summary Save credentials for a session
+// @Tags session
+// @Accept json
+// @Produce json
+// @Param session query string true "Session identifier"
+// @Param request body []dto.PostCredentialRequest true "Credential payload list"
+// @Success 200 {object} dto.PostCredentialResponse
+// @Failure 400 {object} httpresponse.errorResponse
+// @Failure 404 {object} httpresponse.errorResponse
+// @Failure 500 {object} httpresponse.errorResponse
+// @Router /api/credentials [post]
 func (h *SessionHandler) PostCredential(w http.ResponseWriter, r *http.Request) {
     sessionID := r.URL.Query().Get("session")
     if sessionID == "" {
@@ -103,7 +129,16 @@ func (h *SessionHandler) PostCredential(w http.ResponseWriter, r *http.Request) 
     })
 }
 
-// GetCredentials — GET /credentials?session=ID
+// GetCredentials godoc
+// @Summary Get stored credentials for a session
+// @Tags session
+// @Produce json
+// @Param session query string true "Session identifier"
+// @Success 200 {object} dto.GetCredentialsResponse
+// @Failure 400 {object} httpresponse.errorResponse
+// @Failure 404 {object} httpresponse.errorResponse
+// @Failure 500 {object} httpresponse.errorResponse
+// @Router /api/credentials [get]
 func (h *SessionHandler) GetCredentials(w http.ResponseWriter, r *http.Request) {
     sessionID := r.URL.Query().Get("session")
     if sessionID == "" {

@@ -14,6 +14,12 @@ type (
 		Password  string    `json:"password"`
 		CreatedAt time.Time `json:"created_at"`
 	}
+	
+	PostCredentialRequest struct {
+		URL       string    `json:"url"`
+		Login     string    `json:"login"`
+		Password  string    `json:"password"`
+	}
 
 	PostCredentialResponse struct {
 		Success bool   `json:"success"`

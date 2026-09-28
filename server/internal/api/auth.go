@@ -12,10 +12,21 @@ import (
 )
 
 type AuthHandler struct {
-	S domain.AuthService
+	S      domain.AuthService
 	Logger *slog.Logger
 }
 
+// Register godoc
+// @Summary Register a new user
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body dto.RegisterRequest true "User registration payload"
+// @Success 201 {object} dto.RegisterResponse
+// @Failure 400 {object} httpresponse.errorResponse
+// @Failure 409 {object} httpresponse.errorResponse
+// @Failure 500 {object} httpresponse.errorResponse
+// @Router /auth/register [post]
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	var user dto.RegisterRequest
 	defer r.Body.Close()
@@ -40,6 +51,17 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Login godoc
+// @Summary Login user
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body dto.LoginRequest true "Credentials to authenticate"
+// @Success 200 {object} dto.LoginResponse
+// @Failure 400 {object} httpresponse.errorResponse
+// @Failure 401 {object} httpresponse.errorResponse
+// @Failure 500 {object} httpresponse.errorResponse
+// @Router /auth/login [post]
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	var user dto.LoginRequest
 	defer r.Body.Close()
@@ -62,6 +84,17 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// RefreshTokens godoc
+// @Summary Refresh access and refresh tokens
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body dto.RefreshRequest true "Refresh token payload"
+// @Success 200 {object} dto.RefreshResponse
+// @Failure 400 {object} httpresponse.errorResponse
+// @Failure 401 {object} httpresponse.errorResponse
+// @Failure 500 {object} httpresponse.errorResponse
+// @Router /auth/refresh [post]
 func (h *AuthHandler) RefreshTokens(w http.ResponseWriter, r *http.Request) {
 	var req dto.RefreshRequest
 
