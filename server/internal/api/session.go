@@ -8,8 +8,6 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/skip2/go-qrcode"
-
 	"github.com/shagalinD/session_manager/internal/api/dto"
 	"github.com/shagalinD/session_manager/internal/domain"
 	"github.com/shagalinD/session_manager/pkg/httpresponse"
@@ -28,7 +26,7 @@ func generateSessionID() string {
 }
 
 // CreateSession godoc
-// @Summary Create a new session
+// @Summary Create a new session and return the mobile link
 // @Tags session
 // @Produce json
 // @Success 200 {object} dto.CreateSessionResponse
@@ -42,50 +40,14 @@ func (h *SessionHandler) CreateSession(w http.ResponseWriter, r *http.Request) {
         return
     }
 
+    qrURL := "http://" + r.Host + "/request?session=" + sessionID
+
     w.Header().Set("Content-Type", "application/json")
     json.NewEncoder(w).Encode(dto.CreateSessionResponse{
         SessionId: sessionID,
         ExpiresIn: int(h.SessionTTL.Seconds()),
+        Link:      qrURL,
     })
-}
-
-// GetQR godoc
-// @Summary Get QR code for a session
-// @Tags session
-// @Produce image/png
-// @Param session query string true "Session identifier"
-// @Success 200 {string} string "PNG image"
-// @Failure 400 {object} httpresponse.errorResponse
-// @Failure 404 {object} httpresponse.errorResponse
-// @Failure 500 {object} httpresponse.errorResponse
-// @Router /api/qr [get]
-func (h *SessionHandler) GetQR(w http.ResponseWriter, r *http.Request) {
-    sessionID := r.URL.Query().Get("session")
-    if sessionID == "" {
-        http.Error(w, "session is required", http.StatusBadRequest)
-        return
-    }
-
-    exists, err := h.Service.SessionExists(sessionID)
-    if err != nil || !exists {
-        http.Error(w, "session not found or expired", http.StatusNotFound)
-        return
-    }
-
-    // Формируем URL для мобильного приложения.
-    // Важно: r.Host подставит IP, по которому пришёл запрос.
-    // Если сайт открыт по IP — QR будет с IP. Если по домену — с доменом.
-    qrURL := "http://" + r.Host + "/request?session=" + sessionID
-
-    png, err := qrcode.Encode(qrURL, qrcode.Medium, 256)
-    if err != nil {
-        http.Error(w, "QR generation failed", http.StatusInternalServerError)
-        return
-    }
-
-    w.Header().Set("Content-Type", "image/png")
-    w.Header().Set("Cache-Control", "no-store")
-    w.Write(png)
 }
 
 // PostCredential godoc

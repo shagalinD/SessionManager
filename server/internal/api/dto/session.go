@@ -6,6 +6,7 @@ type (
 	CreateSessionResponse struct {
 		SessionId string `json:"session_id"`
 		ExpiresIn int    `json:"expires_in"`
+		Link      string `json:"link"`
 	}
 
 	Credential struct {

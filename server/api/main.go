@@ -76,7 +76,6 @@ func assignHandlers(mx *http.ServeMux, h api.Handlers, _ *middleware.Middlewares
 	mx.HandleFunc("POST /auth/refresh", h.AuthHandler.RefreshTokens)
 
 	mx.HandleFunc("POST /api/session", h.SessionHandler.CreateSession)
-	mx.HandleFunc("GET /api/qr", h.SessionHandler.GetQR)
 	mx.HandleFunc("POST /api/credentials", h.SessionHandler.PostCredential)
 	mx.HandleFunc("GET /api/credentials", h.SessionHandler.GetCredentials)
 

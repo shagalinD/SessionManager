@@ -87,7 +87,7 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/dto.Credential"
+                                "$ref": "#/definitions/dto.PostCredentialRequest"
                             }
                         }
                     }
@@ -120,52 +120,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/qr": {
-            "get": {
-                "produces": [
-                    "image/png"
-                ],
-                "tags": [
-                    "session"
-                ],
-                "summary": "Get QR code for a session",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Session identifier",
-                        "name": "session",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "PNG image",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
-                        }
-                    }
-                }
-            }
-        },
         "/api/session": {
             "post": {
                 "produces": [
@@ -174,7 +128,7 @@ const docTemplate = `{
                 "tags": [
                     "session"
                 ],
-                "summary": "Create a new session",
+                "summary": "Create a new session and return the mobile link",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -352,6 +306,9 @@ const docTemplate = `{
                 "expires_in": {
                     "type": "integer"
                 },
+                "link": {
+                    "type": "string"
+                },
                 "session_id": {
                     "type": "string"
                 }
@@ -409,6 +366,20 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "refresh_token": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.PostCredentialRequest": {
+            "type": "object",
+            "properties": {
+                "login": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                },
+                "url": {
                     "type": "string"
                 }
             }
