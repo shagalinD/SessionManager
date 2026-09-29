@@ -37,25 +37,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/dto.GetCredentialsResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_internal_api_dto.GetCredentialsResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     }
                 }
@@ -87,7 +87,7 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/dto.PostCredentialRequest"
+                                "$ref": "#/definitions/github_com_shagalinD_session_manager_internal_api_dto.PostCredentialRequest"
                             }
                         }
                     }
@@ -96,25 +96,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/dto.PostCredentialResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_internal_api_dto.PostCredentialResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     }
                 }
@@ -133,13 +133,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/dto.CreateSessionResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_internal_api_dto.CreateSessionResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     }
                 }
@@ -164,7 +164,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/dto.LoginRequest"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_internal_api_dto.LoginRequest"
                         }
                     }
                 ],
@@ -172,25 +172,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/dto.LoginResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_internal_api_dto.LoginResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     }
                 }
@@ -215,7 +215,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/dto.RefreshRequest"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_internal_api_dto.RefreshRequest"
                         }
                     }
                 ],
@@ -223,25 +223,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/dto.RefreshResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_internal_api_dto.RefreshResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     }
                 }
@@ -266,7 +266,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/dto.RegisterRequest"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_internal_api_dto.RegisterRequest"
                         }
                     }
                 ],
@@ -274,25 +274,25 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/dto.RegisterResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_internal_api_dto.RegisterResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/httpresponse.errorResponse"
+                            "$ref": "#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse"
                         }
                     }
                 }
@@ -300,7 +300,7 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "dto.CreateSessionResponse": {
+        "github_com_shagalinD_session_manager_internal_api_dto.CreateSessionResponse": {
             "type": "object",
             "properties": {
                 "expires_in": {
@@ -314,7 +314,7 @@ const docTemplate = `{
                 }
             }
         },
-        "dto.Credential": {
+        "github_com_shagalinD_session_manager_internal_api_dto.Credential": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -331,7 +331,7 @@ const docTemplate = `{
                 }
             }
         },
-        "dto.GetCredentialsResponse": {
+        "github_com_shagalinD_session_manager_internal_api_dto.GetCredentialsResponse": {
             "type": "object",
             "properties": {
                 "count": {
@@ -340,7 +340,7 @@ const docTemplate = `{
                 "credentials": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/dto.Credential"
+                        "$ref": "#/definitions/github_com_shagalinD_session_manager_internal_api_dto.Credential"
                     }
                 },
                 "expires_in": {
@@ -348,7 +348,7 @@ const docTemplate = `{
                 }
             }
         },
-        "dto.LoginRequest": {
+        "github_com_shagalinD_session_manager_internal_api_dto.LoginRequest": {
             "type": "object",
             "properties": {
                 "email": {
@@ -359,7 +359,7 @@ const docTemplate = `{
                 }
             }
         },
-        "dto.LoginResponse": {
+        "github_com_shagalinD_session_manager_internal_api_dto.LoginResponse": {
             "type": "object",
             "properties": {
                 "access_token": {
@@ -370,7 +370,7 @@ const docTemplate = `{
                 }
             }
         },
-        "dto.PostCredentialRequest": {
+        "github_com_shagalinD_session_manager_internal_api_dto.PostCredentialRequest": {
             "type": "object",
             "properties": {
                 "login": {
@@ -384,7 +384,7 @@ const docTemplate = `{
                 }
             }
         },
-        "dto.PostCredentialResponse": {
+        "github_com_shagalinD_session_manager_internal_api_dto.PostCredentialResponse": {
             "type": "object",
             "properties": {
                 "message": {
@@ -395,7 +395,7 @@ const docTemplate = `{
                 }
             }
         },
-        "dto.RefreshRequest": {
+        "github_com_shagalinD_session_manager_internal_api_dto.RefreshRequest": {
             "type": "object",
             "properties": {
                 "refresh_token": {
@@ -403,7 +403,7 @@ const docTemplate = `{
                 }
             }
         },
-        "dto.RefreshResponse": {
+        "github_com_shagalinD_session_manager_internal_api_dto.RefreshResponse": {
             "type": "object",
             "properties": {
                 "access_token": {
@@ -414,16 +414,10 @@ const docTemplate = `{
                 }
             }
         },
-        "dto.RegisterRequest": {
+        "github_com_shagalinD_session_manager_internal_api_dto.RegisterRequest": {
             "type": "object",
             "properties": {
                 "email": {
-                    "type": "string"
-                },
-                "first_name": {
-                    "type": "string"
-                },
-                "last_name": {
                     "type": "string"
                 },
                 "password": {
@@ -431,7 +425,7 @@ const docTemplate = `{
                 }
             }
         },
-        "dto.RegisterResponse": {
+        "github_com_shagalinD_session_manager_internal_api_dto.RegisterResponse": {
             "type": "object",
             "properties": {
                 "access_token": {
@@ -442,7 +436,7 @@ const docTemplate = `{
                 }
             }
         },
-        "httpresponse.errorResponse": {
+        "github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse": {
             "type": "object",
             "properties": {
                 "error": {

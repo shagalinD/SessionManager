@@ -21,8 +21,8 @@ type AuthService struct {
 	JWTRefreshSecret []byte
 }
 
-func (s *AuthService) Register(ctx context.Context, email, password, firstName, lastName, role string) (string, string, error) {
-	if err := validateRegisterInput(email, password, firstName, lastName, role); err != nil {
+func (s *AuthService) Register(ctx context.Context, email, password string) (string, string, error) {
+	if err := validateRegisterInput(email, password); err != nil {
 		return "", "", err
 	}
 
@@ -40,9 +40,6 @@ func (s *AuthService) Register(ctx context.Context, email, password, firstName, 
 	if userId, err = s.Repo.Create(ctx, &domain.UserCommand{
 		Email: email,
 		PasswordHash: passwordHash,
-		FirstName: firstName,
-		LastName: lastName,
-		Role: role,
 	}); err != nil {
 		if _, ok := errors.AsType[*apperrors.Errors](err); ok {
 			return "", "", err
@@ -55,7 +52,7 @@ func (s *AuthService) Register(ctx context.Context, email, password, firstName, 
 		}
 	}
 
-	return GetTokens(userId, role, s.JWTAccessSecret, s.JWTRefreshSecret)
+	return GetTokens(userId, s.JWTAccessSecret, s.JWTRefreshSecret)
 }
 
 func (s *AuthService) Login(ctx context.Context, email, password string) (string, string, error) {
@@ -93,7 +90,7 @@ func (s *AuthService) Login(ctx context.Context, email, password string) (string
 		}
 	}
 
-	return GetTokens(user.ID, user.Role, s.JWTAccessSecret, s.JWTRefreshSecret)
+	return GetTokens(user.ID, s.JWTAccessSecret, s.JWTRefreshSecret)
 }
 
 func (s *AuthService) RefreshTokens(ctx context.Context, refreshToken string) (string, string, error) {
@@ -107,7 +104,7 @@ func (s *AuthService) RefreshTokens(ctx context.Context, refreshToken string) (s
 		}
 	}
 
-	accessToken, newRefreshToken, err := GetTokens(parsedToken.UserID, parsedToken.Role, s.JWTAccessSecret, s.JWTRefreshSecret)
+	accessToken, newRefreshToken, err := GetTokens(parsedToken.UserID, s.JWTAccessSecret, s.JWTRefreshSecret)
 	if err != nil {
 		return "", "", &apperrors.Errors{
 			Err: err,
@@ -119,8 +116,8 @@ func (s *AuthService) RefreshTokens(ctx context.Context, refreshToken string) (s
 	return accessToken, newRefreshToken, nil
 }
 
-func GetTokens(userId string, role string, accessSecret []byte, refreshSecret []byte) (string, string, error) {
-	accessToken, err := security.CreateAccessToken(userId, role, accessSecret)
+func GetTokens(userId string, accessSecret []byte, refreshSecret []byte) (string, string, error) {
+	accessToken, err := security.CreateAccessToken(userId, accessSecret)
 	if err != nil {
 		return "", "", &apperrors.Errors{
 			Err: err, 
@@ -129,7 +126,7 @@ func GetTokens(userId string, role string, accessSecret []byte, refreshSecret []
 		}
 	}
 
-	refreshToken, err := security.CreateRefreshToken(userId, role, refreshSecret)
+	refreshToken, err := security.CreateRefreshToken(userId, refreshSecret)
 	if err != nil {
 		return "", "", &apperrors.Errors{
 			Err: err, 
@@ -141,12 +138,9 @@ func GetTokens(userId string, role string, accessSecret []byte, refreshSecret []
 	return accessToken, refreshToken, nil
 }
 
-func validateRegisterInput(email, password, firstName, lastName, role string) error {
+func validateRegisterInput(email, password string) error {
 	email = strings.TrimSpace(email)
 	password = strings.TrimSpace(password)
-	firstName = strings.TrimSpace(firstName)
-	lastName = strings.TrimSpace(lastName)
-	role = strings.TrimSpace(role)
 
 	if email == "" {
 		return &apperrors.Errors{
@@ -168,27 +162,5 @@ func validateRegisterInput(email, password, firstName, lastName, role string) er
 			Message: "password must contain at least 8 characters",
 		}
 	}
-
-	if firstName == "" {
-		return &apperrors.Errors{
-			Code:    apperrors.ValidationError,
-			Message: "first name is required",
-		}
-	}
-
-	if lastName == "" {
-		return &apperrors.Errors{
-			Code:    apperrors.ValidationError,
-			Message: "last name is required",
-		}
-	}
-
-	if role == "" {
-		return &apperrors.Errors{
-			Code:    apperrors.ValidationError,
-			Message: "role is required",
-		}
-	}
-
 	return nil
 }

@@ -16,24 +16,10 @@ func NewUserRepository(pool *pgxpool.Pool) *UserRepository {
 	return &UserRepository{db.New(pool)}
 }
 
-func ParseUserRole(role string) db.UserRole {
-	switch role {
-	case string(db.UserRoleAdmin):
-		return db.UserRoleAdmin
-	case string(db.UserRoleUser):
-		return db.UserRoleUser
-	default:
-		return db.UserRoleUser
-	}
-}
-
 func (ur *UserRepository) Create(ctx context.Context, user *domain.UserCommand) (string, error) {
 	id, err := ur.DB.CreateUser(ctx, db.CreateUserParams{
 		Email:        user.Email,
 		PasswordHash: user.PasswordHash,
-		FirstName:    user.FirstName,
-		LastName:     user.LastName,
-		Role:        	ParseUserRole(user.Role),
 	})
 
 	return id.String(), MapError(err)
@@ -49,9 +35,6 @@ func (ur *UserRepository) GetByEmail(ctx context.Context, email string) (*domain
 		ID:             userRow.ID.String(),
 		Email:          userRow.Email,
 		PasswordHash: userRow.PasswordHash,
-		FirstName:      userRow.FirstName,
-		LastName:       userRow.LastName,
-		Role:           string(userRow.Role),
 	}, nil
 }
 
@@ -72,8 +55,5 @@ func (ur *UserRepository) GetByID(ctx context.Context, id string) (*domain.User,
 		ID:             userRow.ID.String(),
 		Email:          userRow.Email,
 		PasswordHash: userRow.PasswordHash,
-		FirstName:      userRow.FirstName,
-		LastName:       userRow.LastName,
-		Role:           string(userRow.Role),
 	}, nil
 }

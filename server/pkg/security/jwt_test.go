@@ -8,10 +8,9 @@ import (
 func TestTokenLifecycle(t *testing.T) {
     secret := []byte("my_fixed_secret_1234567890")
     userID := "user-123"
-    role := "admin"
     
     // 1. Создаем токен
-    token, err := CreateAccessToken(userID, role, secret)
+    token, err := CreateAccessToken(userID, secret)
     if err != nil {
         t.Fatalf("Create failed: %v", err)
     }
@@ -26,8 +25,5 @@ func TestTokenLifecycle(t *testing.T) {
     // 3. Проверяем данные
     if claims.UserID != userID {
         t.Errorf("UserID mismatch: got %s, want %s", claims.UserID, userID)
-    }
-    if claims.Role != role {
-        t.Errorf("Role mismatch: got %s, want %s", claims.Role, role)
     }
 }

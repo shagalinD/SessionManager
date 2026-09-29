@@ -11,17 +11,15 @@ import (
 // CustomClaims с полным набором полей
 type CustomClaims struct {
     UserID    string   `json:"user_id"`
-    Role      string `json:"role"`
     
     // Стандартные claims
     jwt.RegisteredClaims
 }
 
-func CreateAccessToken(userId string, role string, secret []byte) (string, error) {
+func CreateAccessToken(userId string, secret []byte) (string, error) {
 	// 1. Создаем claims со всеми полями
 	claims := &CustomClaims{
 			UserID:   userId,
-			Role:     role,
 			RegisteredClaims: jwt.RegisteredClaims{
 					ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
 					IssuedAt:  jwt.NewNumericDate(time.Now()),
@@ -41,11 +39,10 @@ func CreateAccessToken(userId string, role string, secret []byte) (string, error
 	return tokenString, nil
 }
 
-func CreateRefreshToken(userId string, role string, secret []byte) (string, error) {
+func CreateRefreshToken(userId string, secret []byte) (string, error) {
 	// 1. Создаем claims со всеми полями
 	claims := &CustomClaims{
 			UserID:   userId,
-			Role:     role,
 			RegisteredClaims: jwt.RegisteredClaims{
 					ExpiresAt: jwt.NewNumericDate(time.Now().Add(7 * 24 * time.Hour)),
 					IssuedAt:  jwt.NewNumericDate(time.Now()),

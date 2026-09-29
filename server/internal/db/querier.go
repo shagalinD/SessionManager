@@ -15,9 +15,6 @@ type Querier interface {
 	//   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
 	//   email TEXT UNIQUE NOT NULL,
 	//   password_hash TEXT NOT NULL,
-	//   first_name TEXT NOT NULL,
-	//   last_name TEXT NOT NULL,
-	//   role user_role NOT NULL,
 	//   created_at TIMESTAMPTZ DEFAULT NOW(),
 	//   updated_at TIMESTAMPTZ
 	// );

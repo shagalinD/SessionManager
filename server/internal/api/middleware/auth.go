@@ -14,7 +14,6 @@ type contextKey string
 
 const (
 	userIDContextKey contextKey = "user_id"
-	roleContextKey   contextKey = "role"
 )
 
 type AuthMiddleware struct {
@@ -44,7 +43,6 @@ func (m *AuthMiddleware) Auth(next http.Handler) http.Handler {
 		}
 
 		ctx := context.WithValue(r.Context(), userIDContextKey, claims.UserID)
-		ctx = context.WithValue(ctx, roleContextKey, claims.Role)
 
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
@@ -53,9 +51,4 @@ func (m *AuthMiddleware) Auth(next http.Handler) http.Handler {
 func UserIDFromContext(ctx context.Context) (string, bool) {
 	userID, ok := ctx.Value(userIDContextKey).(string)
 	return userID, ok
-}
-
-func RoleFromContext(ctx context.Context) (string, bool) {
-	role, ok := ctx.Value(roleContextKey).(string)
-	return role, ok
 }

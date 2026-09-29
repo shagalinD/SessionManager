@@ -13,17 +13,14 @@ import (
 
 const createUser = `-- name: CreateUser :one
 
-INSERT INTO users (email, password_hash, first_name, last_name, role) 
-VALUES ($1, $2, $3, $4, $5)
+INSERT INTO users (email, password_hash) 
+VALUES ($1, $2)
 RETURNING id
 `
 
 type CreateUserParams struct {
-	Email        string   `json:"email"`
-	PasswordHash string   `json:"password_hash"`
-	FirstName    string   `json:"first_name"`
-	LastName     string   `json:"last_name"`
-	Role         UserRole `json:"role"`
+	Email        string `json:"email"`
+	PasswordHash string `json:"password_hash"`
 }
 
 // CREATE TABLE users (
@@ -31,28 +28,19 @@ type CreateUserParams struct {
 //	id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
 //	email TEXT UNIQUE NOT NULL,
 //	password_hash TEXT NOT NULL,
-//	first_name TEXT NOT NULL,
-//	last_name TEXT NOT NULL,
-//	role user_role NOT NULL,
 //	created_at TIMESTAMPTZ DEFAULT NOW(),
 //	updated_at TIMESTAMPTZ
 //
 // );
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (pgtype.UUID, error) {
-	row := q.db.QueryRow(ctx, createUser,
-		arg.Email,
-		arg.PasswordHash,
-		arg.FirstName,
-		arg.LastName,
-		arg.Role,
-	)
+	row := q.db.QueryRow(ctx, createUser, arg.Email, arg.PasswordHash)
 	var id pgtype.UUID
 	err := row.Scan(&id)
 	return id, err
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, email, password_hash, first_name, last_name, role
+SELECT id, email, password_hash
 FROM users
 WHERE email = $1
 `
@@ -61,27 +49,17 @@ type GetUserByEmailRow struct {
 	ID           pgtype.UUID `json:"id"`
 	Email        string      `json:"email"`
 	PasswordHash string      `json:"password_hash"`
-	FirstName    string      `json:"first_name"`
-	LastName     string      `json:"last_name"`
-	Role         UserRole    `json:"role"`
 }
 
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error) {
 	row := q.db.QueryRow(ctx, getUserByEmail, email)
 	var i GetUserByEmailRow
-	err := row.Scan(
-		&i.ID,
-		&i.Email,
-		&i.PasswordHash,
-		&i.FirstName,
-		&i.LastName,
-		&i.Role,
-	)
+	err := row.Scan(&i.ID, &i.Email, &i.PasswordHash)
 	return i, err
 }
 
 const getUserByID = `-- name: GetUserByID :one
-SELECT id, email, password_hash, first_name, last_name, role
+SELECT id, email, password_hash
 FROM users
 WHERE id = $1
 `
@@ -90,21 +68,11 @@ type GetUserByIDRow struct {
 	ID           pgtype.UUID `json:"id"`
 	Email        string      `json:"email"`
 	PasswordHash string      `json:"password_hash"`
-	FirstName    string      `json:"first_name"`
-	LastName     string      `json:"last_name"`
-	Role         UserRole    `json:"role"`
 }
 
 func (q *Queries) GetUserByID(ctx context.Context, id pgtype.UUID) (GetUserByIDRow, error) {
 	row := q.db.QueryRow(ctx, getUserByID, id)
 	var i GetUserByIDRow
-	err := row.Scan(
-		&i.ID,
-		&i.Email,
-		&i.PasswordHash,
-		&i.FirstName,
-		&i.LastName,
-		&i.Role,
-	)
+	err := row.Scan(&i.ID, &i.Email, &i.PasswordHash)
 	return i, err
 }

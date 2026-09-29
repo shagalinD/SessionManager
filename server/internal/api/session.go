@@ -40,7 +40,7 @@ func (h *SessionHandler) CreateSession(w http.ResponseWriter, r *http.Request) {
         return
     }
 
-    qrURL := "http://" + r.Host + "/request?session=" + sessionID
+    qrURL := "http://" + r.Host + "/credentials?session=" + sessionID
 
     w.Header().Set("Content-Type", "application/json")
     json.NewEncoder(w).Encode(dto.CreateSessionResponse{

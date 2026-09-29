@@ -37,7 +37,7 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// obtain tokens by logging in immediately
-	accessToken, refreshToken, err := h.S.Register(r.Context(), user.Email, user.Password, user.FirstName, user.LastName, "user")
+	accessToken, refreshToken, err := h.S.Register(r.Context(), user.Email, user.Password)
 	if err != nil {
 		httpresponse.WriteErrorResponse(w, h.Logger, err)
 		return
