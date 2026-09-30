@@ -39,6 +39,7 @@ services:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./nginx/certs:/etc/nginx/certs:ro # для HTTPS позже
       - ./nginx/www:/var/www/certbot:ro # для ACME позже
+      - ./nginx/.htpasswd:/etc/nginx/.htpasswd:ro
     depends_on:
       - server
     restart: unless-stopped
