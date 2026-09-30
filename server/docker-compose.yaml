@@ -83,7 +83,6 @@ services:
     entrypoint: /bin/sh
     command: -c "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"
     restart: unless-stopped
-    networks: [backend]
 volumes:
   postgres_volume:
     driver: local
