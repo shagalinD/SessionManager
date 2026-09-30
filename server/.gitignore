@@ -32,3 +32,15 @@ package.json
 README.md
 server.js
 TODO
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+.DS_Store
+
+# --- Логи ---
+*.log
+
+# --- Let's Encrypt / certbot ---
+nginx/certs/
+nginx/www/

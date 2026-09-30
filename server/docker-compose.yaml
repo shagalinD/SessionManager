@@ -33,12 +33,12 @@ services:
     image: nginx:1.27-alpine
     ports:
       - '80:80'
-      # "443:443"  # раскомментируем, когда подключим HTTPS
+      - '443:443' # раскомментируем, когда подключим HTTPS
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
-      # - ./nginx/certs:/etc/nginx/certs:ro           # для HTTPS позже
-      # - ./nginx/www:/var/www/certbot:ro             # для ACME позже
+      - ./nginx/certs:/etc/nginx/certs:ro # для HTTPS позже
+      - ./nginx/www:/var/www/certbot:ro # для ACME позже
     depends_on:
       - server
     restart: unless-stopped
