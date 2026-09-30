@@ -1,0 +1,18 @@
+.git
+.gitignore
+.env
+.env.*
+*.log
+
+nginx/certs/
+nginx/www/
+nginx/nginx.conf
+nginx/conf.d/
+docker-compose*.yml
+README*
+
+# Go
+bin/
+dist/
+*.test
+coverage.out
