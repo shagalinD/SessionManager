@@ -15,7 +15,7 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/api/credentials": {
+        "/v1/api/credentials": {
             "get": {
                 "produces": [
                     "application/json"
@@ -120,7 +120,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/session": {
+        "/v1/api/session": {
             "post": {
                 "produces": [
                     "application/json"
@@ -145,7 +145,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/auth/login": {
+        "/v1/auth/login": {
             "post": {
                 "consumes": [
                     "application/json"
@@ -196,7 +196,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/auth/refresh": {
+        "/v1/auth/refresh": {
             "post": {
                 "consumes": [
                     "application/json"
@@ -247,7 +247,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/auth/register": {
+        "/v1/auth/register": {
             "post": {
                 "consumes": [
                     "application/json"
@@ -317,16 +317,19 @@ const docTemplate = `{
         "github_com_shagalinD_session_manager_internal_api_dto.Credential": {
             "type": "object",
             "properties": {
+                "ciphertext": {
+                    "type": "string"
+                },
                 "created_at": {
                     "type": "string"
                 },
-                "login": {
+                "nonce": {
                     "type": "string"
                 },
-                "password": {
+                "phone_pub": {
                     "type": "string"
                 },
-                "url": {
+                "version": {
                     "type": "string"
                 }
             }
@@ -373,13 +376,16 @@ const docTemplate = `{
         "github_com_shagalinD_session_manager_internal_api_dto.PostCredentialRequest": {
             "type": "object",
             "properties": {
-                "login": {
+                "ciphertext": {
                     "type": "string"
                 },
-                "password": {
+                "nonce": {
                     "type": "string"
                 },
-                "url": {
+                "phone_pub": {
+                    "type": "string"
+                },
+                "version": {
                     "type": "string"
                 }
             }

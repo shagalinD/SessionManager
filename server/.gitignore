@@ -44,3 +44,10 @@ TODO
 # --- Let's Encrypt / certbot ---
 nginx/certs/
 nginx/www/
+nginx/certs-dev/
+nginx/conf.d-dev/
+nginx/.htpasswd
+
+# Deployment
+docker-compose.override.yaml
+api/docs/adr

@@ -26,7 +26,7 @@ type AuthHandler struct {
 // @Failure 400 {object} httpresponse.errorResponse
 // @Failure 409 {object} httpresponse.errorResponse
 // @Failure 500 {object} httpresponse.errorResponse
-// @Router /auth/register [post]
+// @Router /v1/auth/register [post]
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	var user dto.RegisterRequest
 	defer r.Body.Close()
@@ -61,7 +61,7 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} httpresponse.errorResponse
 // @Failure 401 {object} httpresponse.errorResponse
 // @Failure 500 {object} httpresponse.errorResponse
-// @Router /auth/login [post]
+// @Router /v1/auth/login [post]
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	var user dto.LoginRequest
 	defer r.Body.Close()
@@ -94,7 +94,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} httpresponse.errorResponse
 // @Failure 401 {object} httpresponse.errorResponse
 // @Failure 500 {object} httpresponse.errorResponse
-// @Router /auth/refresh [post]
+// @Router /v1/auth/refresh [post]
 func (h *AuthHandler) RefreshTokens(w http.ResponseWriter, r *http.Request) {
 	var req dto.RefreshRequest
 

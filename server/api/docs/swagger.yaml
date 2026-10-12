@@ -10,13 +10,15 @@ definitions:
     type: object
   github_com_shagalinD_session_manager_internal_api_dto.Credential:
     properties:
+      ciphertext:
+        type: string
       created_at:
         type: string
-      login:
+      nonce:
         type: string
-      password:
+      phone_pub:
         type: string
-      url:
+      version:
         type: string
     type: object
   github_com_shagalinD_session_manager_internal_api_dto.GetCredentialsResponse:
@@ -46,11 +48,13 @@ definitions:
     type: object
   github_com_shagalinD_session_manager_internal_api_dto.PostCredentialRequest:
     properties:
-      login:
+      ciphertext:
         type: string
-      password:
+      nonce:
         type: string
-      url:
+      phone_pub:
+        type: string
+      version:
         type: string
     type: object
   github_com_shagalinD_session_manager_internal_api_dto.PostCredentialResponse:
@@ -94,7 +98,7 @@ definitions:
 info:
   contact: {}
 paths:
-  /api/credentials:
+  /v1/api/credentials:
     get:
       parameters:
       - description: Session identifier
@@ -163,7 +167,7 @@ paths:
       summary: Save credentials for a session
       tags:
       - session
-  /api/session:
+  /v1/api/session:
     post:
       produces:
       - application/json
@@ -179,7 +183,7 @@ paths:
       summary: Create a new session and return the mobile link
       tags:
       - session
-  /auth/login:
+  /v1/auth/login:
     post:
       consumes:
       - application/json
@@ -212,7 +216,7 @@ paths:
       summary: Login user
       tags:
       - auth
-  /auth/refresh:
+  /v1/auth/refresh:
     post:
       consumes:
       - application/json
@@ -245,7 +249,7 @@ paths:
       summary: Refresh access and refresh tokens
       tags:
       - auth
-  /auth/register:
+  /v1/auth/register:
     post:
       consumes:
       - application/json

@@ -20,9 +20,9 @@ type SessionHandler struct {
 }
 
 func generateSessionID() string {
-    b := make([]byte, 16)
-    rand.Read(b)
-    return hex.EncodeToString(b)
+	b := make([]byte, 16)
+	rand.Read(b)
+	return hex.EncodeToString(b)
 }
 
 // CreateSession godoc
@@ -31,23 +31,24 @@ func generateSessionID() string {
 // @Produce json
 // @Success 200 {object} dto.CreateSessionResponse
 // @Failure 500 {object} httpresponse.errorResponse
-// @Router /api/session [post]
+// @Router /v1/api/session [post]
 func (h *SessionHandler) CreateSession(w http.ResponseWriter, r *http.Request) {
-    sessionID := generateSessionID()
+	sessionID := generateSessionID()
 
-    if err := h.Service.CreateSession(sessionID, h.SessionTTL); err != nil {
-        http.Error(w, "failed to create session", http.StatusInternalServerError)
-        return
-    }
+	if err := h.Service.CreateSession(sessionID, h.SessionTTL); err != nil {
+		http.Error(w, "failed to create session", http.StatusInternalServerError)
+		return
+	}
 
-    qrURL := "http://" + r.Host + "/credentials?session=" + sessionID
+	//TODO: add client_key
+	qrURL := "https://" + r.Host + "/credentials?session=" + sessionID
 
-    w.Header().Set("Content-Type", "application/json")
-    json.NewEncoder(w).Encode(dto.CreateSessionResponse{
-        SessionId: sessionID,
-        ExpiresIn: int(h.SessionTTL.Seconds()),
-        Link:      qrURL,
-    })
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(dto.CreateSessionResponse{
+		SessionId: sessionID,
+		ExpiresIn: int(h.SessionTTL.Seconds()),
+		Link:      qrURL,
+	})
 }
 
 // PostCredential godoc
@@ -61,34 +62,30 @@ func (h *SessionHandler) CreateSession(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} httpresponse.errorResponse
 // @Failure 404 {object} httpresponse.errorResponse
 // @Failure 500 {object} httpresponse.errorResponse
-// @Router /api/credentials [post]
+// @Router /v1/api/credentials [post]
 func (h *SessionHandler) PostCredential(w http.ResponseWriter, r *http.Request) {
-    sessionID := r.URL.Query().Get("session")
-    if sessionID == "" {
-        http.Error(w, "session is required", http.StatusBadRequest)
-        return
-    }
+	sessionID := r.URL.Query().Get("session")
+	if sessionID == "" {
+		http.Error(w, "session is required", http.StatusBadRequest)
+		return
+	}
 
-    var cred []dto.Credential
-    if err := json.NewDecoder(r.Body).Decode(&cred); err != nil {
-        http.Error(w, "invalid JSON", http.StatusBadRequest)
-        return
-    }
+	var cred []dto.PostCredentialRequest
+	if err := json.NewDecoder(r.Body).Decode(&cred); err != nil {
+		http.Error(w, "invalid JSON", http.StatusBadRequest)
+		return
+	}
 
-		for _, c := range cred {
-			c.CreatedAt = time.Now()
-		}
-
-    if err := h.Service.AddCredentials(sessionID, mapCredentialSliceToDomain(cred)); err != nil {
+	if err := h.Service.AddCredentials(sessionID, mapCredentialSliceToDomain(cred)); err != nil {
 		httpresponse.WriteErrorResponse(w, h.Logger, err)
 		return
-    }
+	}
 
-    w.Header().Set("Content-Type", "application/json")
-    json.NewEncoder(w).Encode(dto.PostCredentialResponse{
-        Success: true,
-        Message: "credential received",
-    })
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(dto.PostCredentialResponse{
+		Success: true,
+		Message: "credential received",
+	})
 }
 
 // GetCredentials godoc
@@ -100,50 +97,52 @@ func (h *SessionHandler) PostCredential(w http.ResponseWriter, r *http.Request) 
 // @Failure 400 {object} httpresponse.errorResponse
 // @Failure 404 {object} httpresponse.errorResponse
 // @Failure 500 {object} httpresponse.errorResponse
-// @Router /api/credentials [get]
+// @Router /v1/api/credentials [get]
 func (h *SessionHandler) GetCredentials(w http.ResponseWriter, r *http.Request) {
-    sessionID := r.URL.Query().Get("session")
-    if sessionID == "" {
-        http.Error(w, "session is required", http.StatusBadRequest)
-        return
-    }
+	sessionID := r.URL.Query().Get("session")
+	if sessionID == "" {
+		http.Error(w, "session is required", http.StatusBadRequest)
+		return
+	}
 
-    creds, err := h.Service.GetCredentials(sessionID)
-    if err != nil {
-			httpresponse.WriteErrorResponse(w, h.Logger, err)
-        return
-    }
+	creds, err := h.Service.GetCredentials(sessionID)
+	if err != nil {
+		httpresponse.WriteErrorResponse(w, h.Logger, err)
+		return
+	}
 
-    ttl, err := h.Service.GetTTL(sessionID)
-    if err != nil {
-        httpresponse.WriteErrorResponse(w, h.Logger, err)
-        return
-    }
+	ttl, err := h.Service.GetTTL(sessionID)
+	if err != nil {
+		httpresponse.WriteErrorResponse(w, h.Logger, err)
+		return
+	}
 
-    w.Header().Set("Content-Type", "application/json")
-    json.NewEncoder(w).Encode(dto.GetCredentialsResponse{
-        Credentials: mapCredentialSliceToDTO(creds),
-        ExpiresIn:   int(ttl.Seconds()),
-        Count:       len(creds),
-    })
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(dto.GetCredentialsResponse{
+		Credentials: mapCredentialSliceToDTO(creds),
+		ExpiresIn:   int(ttl.Seconds()),
+		Count:       len(creds),
+	})
 }
 
-func mapCredentialToDomain(cred dto.Credential) domain.Credential {
-		return domain.Credential{
-				URL:       cred.URL,
-				Login:     cred.Login,
-				Password:  cred.Password,
-				CreatedAt: cred.CreatedAt,
-		}
+func mapPostCredentialToDomain(cred dto.PostCredentialRequest) domain.Credential {
+	return domain.Credential{
+		Version:    cred.Version,
+		PhonePub:   cred.PhonePub,
+		Nonce:      cred.Nonce,
+		Ciphertext: cred.Ciphertext,
+		CreatedAt:  time.Now(),
+	}
 }
 
 func mapCredentialToDTO(cred domain.Credential) dto.Credential {
-		return dto.Credential{
-				URL:       cred.URL,
-				Login:     cred.Login,
-				Password:  cred.Password,
-				CreatedAt: cred.CreatedAt,
-		}
+	return dto.Credential{
+		Version:    cred.Version,
+		PhonePub:   cred.PhonePub,
+		Nonce:      cred.Nonce,
+		Ciphertext: cred.Ciphertext,
+		CreatedAt:  cred.CreatedAt,
+	}
 }
 
 func mapCredentialSliceToDTO(creds []domain.Credential) []dto.Credential {
@@ -154,10 +153,10 @@ func mapCredentialSliceToDTO(creds []domain.Credential) []dto.Credential {
 	return dtoCreds
 }
 
-func mapCredentialSliceToDomain(creds []dto.Credential) []domain.Credential {
+func mapCredentialSliceToDomain(creds []dto.PostCredentialRequest) []domain.Credential {
 	var domainCreds []domain.Credential
 	for _, cred := range creds {
-		domainCreds = append(domainCreds, mapCredentialToDomain(cred))
+		domainCreds = append(domainCreds, mapPostCredentialToDomain(cred))
 	}
 	return domainCreds
 }

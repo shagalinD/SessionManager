@@ -23,3 +23,6 @@ test:
 
 run:
 	docker compose up
+
+swag:
+	swag init -g ./api/main.go -o ./api/docs --parseDependency --parseInternal

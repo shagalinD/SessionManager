@@ -71,16 +71,16 @@ func assignHandlers(mx *http.ServeMux, h api.Handlers, _ *middleware.Middlewares
 	mx.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("Server is up and running"))
 	})
-	mx.HandleFunc("POST /auth/register", h.AuthHandler.Register)
-	mx.HandleFunc("POST /auth/login", h.AuthHandler.Login)
-	mx.HandleFunc("POST /auth/refresh", h.AuthHandler.RefreshTokens)
+	mx.HandleFunc("POST /v1/auth/register", h.AuthHandler.Register)
+	mx.HandleFunc("POST /v1/auth/login", h.AuthHandler.Login)
+	mx.HandleFunc("POST /v1/auth/refresh", h.AuthHandler.RefreshTokens)
 
-	mx.HandleFunc("POST /api/session", h.SessionHandler.CreateSession)
-	mx.HandleFunc("POST /api/credentials", h.SessionHandler.PostCredential)
-	mx.HandleFunc("GET /api/credentials", h.SessionHandler.GetCredentials)
+	mx.HandleFunc("POST /v1/api/session", h.SessionHandler.CreateSession)
+	mx.HandleFunc("POST /v1/api/credentials", h.SessionHandler.PostCredential)
+	mx.HandleFunc("GET /v1/api/credentials", h.SessionHandler.GetCredentials)
 
-	mx.Handle("/swagger/", httpSwagger.Handler(
-		httpSwagger.URL("/swagger/doc.json"),
+	mx.Handle("/v1/swagger/", httpSwagger.Handler(
+		httpSwagger.URL("/v1/swagger/doc.json"),
 	))
 }
 
@@ -125,12 +125,8 @@ func main() {
 	docs.SwaggerInfo.Title = "Session Manager API"
 	docs.SwaggerInfo.Description = "Authentication, session and credential management API"
 	docs.SwaggerInfo.Version = "1.0"
-	docs.SwaggerInfo.Host = "localhost:" + config.AppConfig.Server.Port[1:]
 	docs.SwaggerInfo.BasePath = "/"
-	docs.SwaggerInfo.Schemes = []string{"http"}
-
-	// Starting server
-	logger.Info("Starting server on port " + config.AppConfig.Server.Port)
+	docs.SwaggerInfo.Schemes = []string{"https"}
 
 	mx := http.NewServeMux()
 	handlers := configHandlers(dbpool, logger, redisClient)
@@ -152,7 +148,7 @@ func main() {
 		} else {
 		}
 	}()
-	logger.Info("Server successfully started: http://localhost" + config.AppConfig.Server.Port + "/health")
+	logger.Info("Server successfully started: https://localhost" + "/health")
 
 	// Graceful shutdown
 	quit := make(chan os.Signal, 1)
