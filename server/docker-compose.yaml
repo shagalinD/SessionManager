@@ -40,6 +40,7 @@ services:
       - ./nginx/certs:/etc/nginx/certs:ro # для HTTPS позже
       - ./nginx/www:/var/www/certbot:ro # для ACME позже
       - ./nginx/.htpasswd:/etc/nginx/.htpasswd:ro
+      - /srv/qrpass/client:/usr/share/nginx/html:ro
     depends_on:
       - server
     restart: unless-stopped
