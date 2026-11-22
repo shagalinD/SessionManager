@@ -282,4 +282,10 @@ paths:
       summary: Register a new user
       tags:
       - auth
+securityDefinitions:
+  Bearer:
+    description: Введите "Bearer" с пробелом и JWT-токеном
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"

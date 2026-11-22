@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -53,8 +52,24 @@
   --font-sans: Arial, Helvetica, sans-serif;
 }
 
-* { box-sizing: border-box; }
-html { background: #f0f4f4; }
-body { margin: 0; background: #f0f4f4; color: #102a2a; font-family: Arial, Helvetica, sans-serif; }
-button, a { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible { outline: 3px solid #80cbc4; outline-offset: 3px; }
+* {
+  box-sizing: border-box;
+}
+html {
+  background: #f0f4f4;
+}
+body {
+  margin: 0;
+  background: #f0f4f4;
+  color: #102a2a;
+  font-family: Arial, Helvetica, sans-serif;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #80cbc4;
+  outline-offset: 3px;
+}

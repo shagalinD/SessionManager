@@ -84,6 +84,10 @@ func assignHandlers(mx *http.ServeMux, h api.Handlers, _ *middleware.Middlewares
 	))
 }
 
+// @securityDefinitions.apikey Bearer
+// @in header
+// @name Authorization
+// @description Введите "Bearer" с пробелом и JWT-токеном
 func main() {
 	// Config
 	if err := config.LoadConfig(); err != nil {
