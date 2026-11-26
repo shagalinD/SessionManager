@@ -27,3 +27,38 @@ func TestTokenLifecycle(t *testing.T) {
         t.Errorf("UserID mismatch: got %s, want %s", claims.UserID, userID)
     }
 }
+
+func TestRefreshTokenLifecycle(t *testing.T) {
+	secret := []byte("refresh-secret")
+	userID := "user-456"
+
+	token, err := CreateRefreshToken(userID, secret)
+	if err != nil {
+		t.Fatalf("CreateRefreshToken: %v", err)
+	}
+
+	claims, err := ParseToken(token, secret)
+	if err != nil {
+		t.Fatalf("ParseToken: %v", err)
+	}
+	if claims.UserID != userID {
+		t.Fatalf("UserID = %q, want %q", claims.UserID, userID)
+	}
+}
+
+func TestParseTokenRejectsWrongSecret(t *testing.T) {
+	token, err := CreateAccessToken("user-123", []byte("one-secret"))
+	if err != nil {
+		t.Fatalf("CreateAccessToken: %v", err)
+	}
+
+	if _, err := ParseToken(token, []byte("other-secret")); err == nil {
+		t.Fatal("expected parse error for a different secret")
+	}
+}
+
+func TestParseTokenRejectsMalformedToken(t *testing.T) {
+	if _, err := ParseToken("not-a-jwt", []byte("secret")); err == nil {
+		t.Fatal("expected parse error for a malformed token")
+	}
+}

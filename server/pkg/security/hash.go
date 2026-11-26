@@ -88,7 +88,7 @@ func decodeHash(hash string) (Argon2idConfig, []byte, []byte, error) {
 		return Argon2idConfig{}, nil, nil, errors.New("invalid hash format")
 	}
 
-	if parts[0] != "argon2id" {
+	if parts[1] != "argon2id" {
 		return Argon2idConfig{}, nil, nil, errors.New("invalid hash format")
 	}
 
