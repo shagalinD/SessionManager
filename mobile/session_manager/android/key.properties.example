@@ -1,0 +1,6 @@
+# Copy to android/key.properties; never commit the real file or keystore.
+# Use your existing release key. Do not generate a new key for each update.
+storeFile=/absolute/path/to/kuarpass-release.jks
+storePassword=
+keyAlias=
+keyPassword=

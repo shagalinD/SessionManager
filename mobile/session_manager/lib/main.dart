@@ -1,41 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:session_manager/session_manager_app.dart';
 
-import 'core/crypto/encryption_service.dart';
-import 'core/network/device_address.dart';
-import 'features/credentials/data/credentials_repository_impl.dart';
-import 'features/credentials/domain/credentials_repository.dart';
-import 'features/credentials/presentation/credentials_notifier.dart';
-import 'features/server/local_http_server.dart';
+import 'src/guest/guest_vault_repository.dart';
+import 'src/preview/home_page.dart';
+import 'src/theme.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  runApp(const KuarPassApp());
+}
 
-  final encryption = EncryptionService();
-  await encryption.init();
+/// The only shipping entry point: local accounts and QR transfer, no sign-in.
+class KuarPassApp extends StatelessWidget {
+  const KuarPassApp({this.repository, super.key});
 
-  final CredentialsRepository repository = CredentialsRepositoryImpl(
-    encryption: encryption,
-  );
+  final GuestVaultRepository? repository;
 
-  final server = LocalHttpServer(repository);
-  await server.start();
-
-  final deviceAddress = DeviceAddressService();
-  runApp(
-    MultiProvider(
-      providers: [
-        Provider<EncryptionService>.value(value: encryption),
-        Provider<CredentialsRepository>.value(value: repository),
-        Provider<LocalHttpServer>.value(value: server),
-        Provider<DeviceAddressService>.value(value: deviceAddress),
-        ChangeNotifierProvider(
-          create: (_) => CredentialsNotifier(repository)..load(),
-        ),
-        ChangeNotifierProvider(create: (_) => SessionFlowNotifier()),
-      ],
-      child: const SessionManagerApp(),
-    ),
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'КуарПасс',
+    theme: appTheme,
+    home: HomePage(repository: repository),
+    debugShowCheckedModeBanner: false,
   );
 }
