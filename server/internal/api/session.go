@@ -89,7 +89,8 @@ func (h *SessionHandler) PostCredential(w http.ResponseWriter, r *http.Request) 
 }
 
 // GetCredentials godoc
-// @Summary Get stored credentials for a session
+// @Summary Get and consume credentials for a session
+// @Description Credentials are returned once and the session is atomically deleted.
 // @Tags session
 // @Produce json
 // @Param session query string true "Session identifier"
@@ -105,13 +106,7 @@ func (h *SessionHandler) GetCredentials(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	creds, err := h.Service.GetCredentials(sessionID)
-	if err != nil {
-		httpresponse.WriteErrorResponse(w, h.Logger, err)
-		return
-	}
-
-	ttl, err := h.Service.GetTTL(sessionID)
+	creds, ttl, err := h.Service.ConsumeCredentials(sessionID)
 	if err != nil {
 		httpresponse.WriteErrorResponse(w, h.Logger, err)
 		return

@@ -10,7 +10,8 @@ import (
 )
 
 type Middlewares struct {
-	AuthMiddleware *AuthMiddleware
+	AuthMiddleware      *AuthMiddleware
+	RateLimitMiddleware *IPRateLimitMiddleware
 }
 
 type errorResponse struct {

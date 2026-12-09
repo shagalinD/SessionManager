@@ -44,6 +44,25 @@ redis.call('SET', KEYS[1], '[' .. table.concat(parts, ',') .. ']', 'KEEPTTL')
 return 'OK'
 `)
 
+var consumeCredentialsScript = redis.NewScript(`
+local raw = redis.call('GET', KEYS[1])
+if not raw then
+    return {false, -2}
+end
+
+local ttl = redis.call('PTTL', KEYS[1])
+if ttl == -2 then
+    return {false, -2}
+end
+
+if raw == '[]' then
+    return {raw, ttl}
+end
+
+redis.call('DEL', KEYS[1])
+return {raw, ttl}
+`)
+
 type RedisStorage struct {
 	Client *redis.Client
 	Ctx    context.Context
@@ -126,6 +145,41 @@ func (s *RedisStorage) GetCredentials(sessionID string) ([]domain.Credential, er
 		return nil, MapError(err, apperrors.InternalServerError, "Internal server error")
 	}
 	return creds, nil
+}
+
+func (s *RedisStorage) ConsumeCredentials(sessionID string) ([]domain.Credential, time.Duration, error) {
+	result, err := consumeCredentialsScript.Run(
+		s.Ctx,
+		s.Client,
+		[]string{sessionKey(sessionID)},
+	).Result()
+	if err != nil {
+		return nil, 0, MapError(fmt.Errorf("failed to consume session: %w", err), apperrors.InternalServerError, "Internal server error")
+	}
+
+	values, ok := result.([]interface{})
+	if !ok || len(values) != 2 {
+		return nil, 0, MapError(fmt.Errorf("unexpected consume result: %v", result), apperrors.InternalServerError, "Internal server error")
+	}
+	if values[0] == nil {
+		return nil, 0, MapError(errors.New("session not found"), apperrors.NotFoundError, "Session not found")
+	}
+
+	raw, ok := values[0].(string)
+	if !ok {
+		return nil, 0, MapError(fmt.Errorf("unexpected session payload type: %T", values[0]), apperrors.InternalServerError, "Internal server error")
+	}
+	ttlMillis, ok := values[1].(int64)
+	if !ok {
+		return nil, 0, MapError(fmt.Errorf("unexpected session TTL type: %T", values[1]), apperrors.InternalServerError, "Internal server error")
+	}
+
+	var creds []domain.Credential
+	if err := json.Unmarshal([]byte(raw), &creds); err != nil {
+		return nil, 0, MapError(fmt.Errorf("failed to decode session credentials: %w", err), apperrors.InternalServerError, "Internal server error")
+	}
+
+	return creds, time.Duration(ttlMillis) * time.Millisecond, nil
 }
 
 // DeleteSession удаляет сессию

@@ -10,8 +10,24 @@ services:
         condition: service_healthy
       cache:
         condition: service_healthy
+  migrate:
+    image: migrate/migrate:latest
+    profiles: ['migrate']
+    volumes:
+      - ./migrations:/migrations
+    command:
+      [
+        '-path',
+        '/migrations',
+        '-database',
+        'postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable',
+        'up',
+      ]
+    depends_on:
+      database:
+        condition: service_healthy
   database:
-    image: postgres:latest
+    image: postgres:17
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}

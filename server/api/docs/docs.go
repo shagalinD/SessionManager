@@ -17,13 +17,14 @@ const docTemplate = `{
     "paths": {
         "/v1/api/credentials": {
             "get": {
+                "description": "Credentials are returned once and the session is atomically deleted.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "session"
                 ],
-                "summary": "Get stored credentials for a session",
+                "summary": "Get and consume credentials for a session",
                 "parameters": [
                     {
                         "type": "string",

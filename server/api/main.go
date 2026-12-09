@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
@@ -60,9 +61,14 @@ func configMiddleware(logger *slog.Logger) *middleware.Middlewares {
 		JWTAccessSecret: []byte(config.AppConfig.Server.JWTAccessSecret),
 		JWTRefreshSecret: []byte(config.AppConfig.Server.JWTRefreshSecret),
 	}
+	rateLimitMiddleware, err := middleware.NewIPRateLimitMiddleware(60, time.Minute)
+	if err != nil {
+		panic(err)
+	}
 
 	return &middleware.Middlewares{
-		AuthMiddleware: authMiddleware,
+		AuthMiddleware:      authMiddleware,
+		RateLimitMiddleware: rateLimitMiddleware,
 	}
 }
 
@@ -139,7 +145,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              config.AppConfig.Server.Port,
-		Handler:           mx,
+		Handler:           middlewares.RateLimitMiddleware.Limit(mx),
 		ReadTimeout:       config.AppConfig.Server.ReadTimeout,
 		ReadHeaderTimeout: config.AppConfig.Server.ReadHeaderTimeout,
 		WriteTimeout:      config.AppConfig.Server.WriteTimeout,

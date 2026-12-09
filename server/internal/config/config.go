@@ -119,5 +119,5 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("server.write_timeout", "10s")
 	v.SetDefault("server.idle_timeout", "60s")
 	v.SetDefault("server.shutdown_timeout", "15s")
-	v.SetDefault("server.session_ttl", "24h")
+	v.SetDefault("server.session_ttl", "10m")
 }
