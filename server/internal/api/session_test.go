@@ -23,6 +23,7 @@ type fakeSessionService struct {
 	ttl        time.Duration
 	createdID  string
 	createdTTL time.Duration
+	consumed   bool
 }
 
 func (f *fakeSessionService) CreateSession(id string, ttl time.Duration) error {
@@ -49,6 +50,20 @@ func (f *fakeSessionService) GetCredentials(string) ([]domain.Credential, error)
 		return nil, f.getErr
 	}
 	return f.creds, nil
+}
+
+// ConsumeCredentials повторяет контракт сервера: непустой набор отдаётся один раз.
+func (f *fakeSessionService) ConsumeCredentials(string) ([]domain.Credential, time.Duration, error) {
+	if f.getErr != nil {
+		return nil, 0, f.getErr
+	}
+	if f.consumed {
+		return nil, 0, &apperrors.Errors{Code: apperrors.NotFoundError, Message: "session not found"}
+	}
+	if len(f.creds) > 0 {
+		f.consumed = true
+	}
+	return f.creds, f.ttl, nil
 }
 
 func (f *fakeSessionService) DeleteSession(string) error {
@@ -186,6 +201,57 @@ func TestPostAndGetCredentials(t *testing.T) {
 	}
 	if len(response.Credentials) != 1 || response.Credentials[0].Version != "1" || response.Credentials[0].Ciphertext != "cipher" {
 		t.Fatalf("credentials = %+v", response.Credentials)
+	}
+}
+
+func TestGetCredentialsResponseHasOnlyEncryptedFields(t *testing.T) {
+	service := &fakeSessionService{
+		ttl:   time.Minute,
+		creds: []domain.Credential{{Version: "1", PhonePub: "pub", Nonce: "nonce", Ciphertext: "cipher"}},
+	}
+	handler := &SessionHandler{Service: service, Logger: testLogger()}
+	rec := httptest.NewRecorder()
+	handler.GetCredentials(rec, httptest.NewRequest(http.MethodGet, "/v1/api/credentials?session=one", nil))
+
+	var body struct {
+		Credentials []map[string]any `json:"credentials"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if len(body.Credentials) != 1 {
+		t.Fatalf("credentials = %+v", body.Credentials)
+	}
+	allowed := map[string]bool{"version": true, "phone_pub": true, "nonce": true, "ciphertext": true, "created_at": true}
+	for key := range body.Credentials[0] {
+		if !allowed[key] {
+			t.Fatalf("unexpected field %q in the credential response", key)
+		}
+	}
+	for _, word := range []string{"password", "login", "username"} {
+		if strings.Contains(strings.ToLower(rec.Body.String()), word) {
+			t.Fatalf("response mentions %q: %s", word, rec.Body.String())
+		}
+	}
+}
+
+func TestGetCredentialsSecondReadIsRejected(t *testing.T) {
+	service := &fakeSessionService{
+		ttl:   time.Minute,
+		creds: []domain.Credential{{Version: "1", Ciphertext: "cipher"}},
+	}
+	handler := &SessionHandler{Service: service, Logger: testLogger()}
+
+	first := httptest.NewRecorder()
+	handler.GetCredentials(first, httptest.NewRequest(http.MethodGet, "/v1/api/credentials?session=one", nil))
+	if first.Code != http.StatusOK {
+		t.Fatalf("first read status = %d, body = %s", first.Code, first.Body.String())
+	}
+
+	second := httptest.NewRecorder()
+	handler.GetCredentials(second, httptest.NewRequest(http.MethodGet, "/v1/api/credentials?session=one", nil))
+	if second.Code != http.StatusNotFound {
+		t.Fatalf("second read status = %d, want 404", second.Code)
 	}
 }
 
