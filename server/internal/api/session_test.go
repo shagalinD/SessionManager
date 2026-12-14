@@ -94,14 +94,13 @@ func TestCreateSession(t *testing.T) {
 
 	handler.CreateSession(rec, req)
 
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusCreated, rec.Body.String())
 	}
 
 	var body struct {
 		SessionID string `json:"session_id"`
 		ExpiresIn int    `json:"expires_in"`
-		Link      string `json:"link"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 		t.Fatalf("decode: %v", err)
@@ -112,9 +111,12 @@ func TestCreateSession(t *testing.T) {
 	if body.ExpiresIn != 120 {
 		t.Fatalf("expires_in = %d, want 120", body.ExpiresIn)
 	}
-	wantLink := "https://app.local/credentials?session=" + body.SessionID
-	if body.Link != wantLink {
-		t.Fatalf("link = %q, want %q", body.Link, wantLink)
+	var response map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil {
+		t.Fatalf("decode response fields: %v", err)
+	}
+	if _, ok := response["link"]; ok {
+		t.Fatalf("response contains removed link field: %s", rec.Body.String())
 	}
 	if service.createdID != body.SessionID || service.createdTTL != 2*time.Minute {
 		t.Fatalf("service received id %q and ttl %s", service.createdID, service.createdTTL)
