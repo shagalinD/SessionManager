@@ -3,8 +3,6 @@ definitions:
     properties:
       expires_in:
         type: integer
-      link:
-        type: string
       session_id:
         type: string
     type: object
@@ -173,15 +171,15 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Created
           schema:
             $ref: '#/definitions/github_com_shagalinD_session_manager_internal_api_dto.CreateSessionResponse'
         "500":
           description: Internal Server Error
           schema:
             $ref: '#/definitions/github_com_shagalinD_session_manager_pkg_httpresponse.errorResponse'
-      summary: Create a new session and return the mobile link
+      summary: Create a new session
       tags:
       - session
   /v1/auth/login:

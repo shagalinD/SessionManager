@@ -93,10 +93,46 @@ func (m *IPRateLimitMiddleware) allow(ip string, now time.Time) (bool, int) {
 	return false, int(math.Ceil((1 - bucket.tokens) / refillRate))
 }
 
+// clientIP returns the address used to key the rate-limit bucket. The Go
+// server is published only through Nginx, so forwarding headers are trusted
+// exclusively when the direct peer is a loopback or private-network proxy.
+// Nginx overwrites X-Real-IP with $remote_addr, which prevents a client from
+// choosing its own bucket by forging the header.
 func clientIP(r *http.Request) string {
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	peer := remoteHost(r.RemoteAddr)
+	if !isTrustedProxy(peer) {
+		return peer
+	}
+
+	if realIP := net.ParseIP(strings.TrimSpace(r.Header.Get("X-Real-IP"))); realIP != nil {
+		return realIP.String()
+	}
+
+	// X-Forwarded-For is appended by every proxy in the chain. The last entry
+	// is the one added by the trusted proxy we are talking to.
+	forwarded := r.Header.Get("X-Forwarded-For")
+	if forwarded == "" {
+		return peer
+	}
+	hops := strings.Split(forwarded, ",")
+	if forwardedIP := net.ParseIP(strings.TrimSpace(hops[len(hops)-1])); forwardedIP != nil {
+		return forwardedIP.String()
+	}
+	return peer
+}
+
+func remoteHost(remoteAddr string) string {
+	host, _, err := net.SplitHostPort(remoteAddr)
 	if err != nil {
-		host = strings.Trim(r.RemoteAddr, "[]")
+		return strings.Trim(remoteAddr, "[]")
 	}
 	return host
+}
+
+func isTrustedProxy(host string) bool {
+	ip := net.ParseIP(host)
+	if ip == nil {
+		return false
+	}
+	return ip.IsLoopback() || ip.IsPrivate()
 }

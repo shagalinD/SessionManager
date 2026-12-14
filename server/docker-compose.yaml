@@ -11,7 +11,7 @@ services:
       cache:
         condition: service_healthy
   migrate:
-    image: migrate/migrate:latest
+    image: migrate/migrate:v4.20.1
     profiles: ['migrate']
     volumes:
       - ./migrations:/migrations
@@ -27,7 +27,7 @@ services:
       database:
         condition: service_healthy
   database:
-    image: postgres:17
+    image: postgres:17.12
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -46,7 +46,7 @@ services:
       - postgres_volume:/var/lib/postgresql
 
   nginx:
-    image: nginx:1.27-alpine
+    image: nginx:1.27.5-alpine
     ports:
       - '80:80'
       - '443:443' # раскомментируем, когда подключим HTTPS
@@ -62,7 +62,7 @@ services:
     restart: unless-stopped
 
   adminer:
-    image: adminer:latest
+    image: adminer:5.3.0
     expose:
       - '8083'
     environment:
@@ -74,7 +74,7 @@ services:
       - database
 
   cache:
-    image: redis:latest
+    image: redis:8.12.0
     environment:
       - REDIS_PASSWORD=${REDIS_PASSWORD}
       - REDIS_USER=${REDIS_USER}
@@ -94,7 +94,7 @@ services:
         condition: service_healthy
 
   certbot:
-    image: certbot/certbot:latest
+    image: certbot/certbot:v5.10.0
     volumes:
       - ./nginx/certs:/etc/letsencrypt
       - ./nginx/www:/var/www/certbot

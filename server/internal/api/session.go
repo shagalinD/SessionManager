@@ -19,21 +19,28 @@ type SessionHandler struct {
 	SessionTTL time.Duration
 }
 
-func generateSessionID() string {
+func generateSessionID() (string, error) {
 	b := make([]byte, 16)
-	rand.Read(b)
-	return hex.EncodeToString(b)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
 }
 
 // CreateSession godoc
-// @Summary Create a new session and return the mobile link
+// @Summary Create a new session
 // @Tags session
 // @Produce json
-// @Success 200 {object} dto.CreateSessionResponse
+// @Success 201 {object} dto.CreateSessionResponse
 // @Failure 500 {object} httpresponse.errorResponse
 // @Router /v1/api/session [post]
-func (h *SessionHandler) CreateSession(w http.ResponseWriter, r *http.Request) {
-	sessionID := generateSessionID()
+func (h *SessionHandler) CreateSession(w http.ResponseWriter, _ *http.Request) {
+	sessionID, err := generateSessionID()
+	if err != nil {
+		h.Logger.Error("failed to generate session id", "error", err)
+		http.Error(w, "failed to create session", http.StatusInternalServerError)
+		return
+	}
 
 	if err := h.Service.CreateSession(sessionID, h.SessionTTL); err != nil {
 		http.Error(w, "failed to create session", http.StatusInternalServerError)
@@ -41,13 +48,11 @@ func (h *SessionHandler) CreateSession(w http.ResponseWriter, r *http.Request) {
 	}
 
 	//TODO: add client_key
-	qrURL := "https://" + r.Host + "/credentials?session=" + sessionID
-
 	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(dto.CreateSessionResponse{
 		SessionId: sessionID,
 		ExpiresIn: int(h.SessionTTL.Seconds()),
-		Link:      qrURL,
 	})
 }
 

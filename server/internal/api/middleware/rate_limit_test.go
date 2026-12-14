@@ -17,23 +17,53 @@ func TestIPRateLimitMiddlewareLimitsRequestsPerIP(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	}))
 
-	doRequest := func(remoteAddr, forwardedFor string) *httptest.ResponseRecorder {
+	// The peer is the trusted Nginx container; the client address arrives in
+	// X-Real-IP.
+	doRequest := func(remoteAddr, realIP string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(http.MethodGet, "/", nil)
 		req.RemoteAddr = remoteAddr
-		req.Header.Set("X-Forwarded-For", forwardedFor)
+		req.Header.Set("X-Real-IP", realIP)
 		recorder := httptest.NewRecorder()
 		handler.ServeHTTP(recorder, req)
 		return recorder
 	}
 
-	if got := doRequest("192.0.2.1:1234", "198.51.100.10").Code; got != http.StatusOK {
+	if got := doRequest("172.18.0.2:1234", "198.51.100.10").Code; got != http.StatusOK {
 		t.Fatalf("first request status = %d, want %d", got, http.StatusOK)
 	}
-	if got := doRequest("192.0.2.1:5678", "198.51.100.11").Code; got != http.StatusTooManyRequests {
-		t.Fatalf("second request status = %d, want %d", got, http.StatusTooManyRequests)
+	if got := doRequest("172.18.0.2:5678", "198.51.100.10").Code; got != http.StatusTooManyRequests {
+		t.Fatalf("second request from the same client status = %d, want %d", got, http.StatusTooManyRequests)
 	}
-	if got := doRequest("192.0.2.2:1234", "198.51.100.10").Code; got != http.StatusOK {
-		t.Fatalf("request from a different IP status = %d, want %d", got, http.StatusOK)
+	if got := doRequest("172.18.0.2:1234", "198.51.100.11").Code; got != http.StatusOK {
+		t.Fatalf("request from a different client status = %d, want %d", got, http.StatusOK)
+	}
+}
+
+func TestIPRateLimitMiddlewareIgnoresForwardingFromUntrustedPeer(t *testing.T) {
+	limiter, err := NewIPRateLimitMiddleware(1, time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	handler := limiter.Limit(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+
+	doRequest := func(remoteAddr, realIP string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodGet, "/", nil)
+		req.RemoteAddr = remoteAddr
+		req.Header.Set("X-Real-IP", realIP)
+		recorder := httptest.NewRecorder()
+		handler.ServeHTTP(recorder, req)
+		return recorder
+	}
+
+	// A direct public peer cannot rotate buckets by forging X-Real-IP.
+	if got := doRequest("203.0.113.5:1234", "198.51.100.10").Code; got != http.StatusOK {
+		t.Fatalf("first direct request status = %d, want %d", got, http.StatusOK)
+	}
+	if got := doRequest("203.0.113.5:5678", "198.51.100.11").Code; got != http.StatusTooManyRequests {
+		t.Fatalf("second direct request status = %d, want %d", got, http.StatusTooManyRequests)
 	}
 }
 

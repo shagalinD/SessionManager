@@ -129,10 +129,10 @@ const docTemplate = `{
                 "tags": [
                     "session"
                 ],
-                "summary": "Create a new session and return the mobile link",
+                "summary": "Create a new session",
                 "responses": {
-                    "200": {
-                        "description": "OK",
+                    "201": {
+                        "description": "Created",
                         "schema": {
                             "$ref": "#/definitions/github_com_shagalinD_session_manager_internal_api_dto.CreateSessionResponse"
                         }
@@ -306,9 +306,6 @@ const docTemplate = `{
             "properties": {
                 "expires_in": {
                     "type": "integer"
-                },
-                "link": {
-                    "type": "string"
                 },
                 "session_id": {
                     "type": "string"
