@@ -27,8 +27,8 @@ import (
 func configHandlers(dbpool *pgxpool.Pool, logger *slog.Logger, redisClient *redis.Client) api.Handlers {
 	userRepo := repository.NewUserRepository(dbpool)
 	authService := &service.AuthService{
-		Repo:      userRepo,
-		JWTAccessSecret: []byte(config.AppConfig.Server.JWTAccessSecret),
+		Repo:             userRepo,
+		JWTAccessSecret:  []byte(config.AppConfig.Server.JWTAccessSecret),
 		JWTRefreshSecret: []byte(config.AppConfig.Server.JWTRefreshSecret),
 	}
 	authHandler := &api.AuthHandler{
@@ -50,18 +50,22 @@ func configHandlers(dbpool *pgxpool.Pool, logger *slog.Logger, redisClient *redi
 	}
 
 	return api.Handlers{
-		AuthHandler: authHandler,
+		AuthHandler:    authHandler,
 		SessionHandler: sessionHandler,
 	}
 }
 
 func configMiddleware(logger *slog.Logger) *middleware.Middlewares {
 	authMiddleware := &middleware.AuthMiddleware{
-		Logger: logger,
-		JWTAccessSecret: []byte(config.AppConfig.Server.JWTAccessSecret),
+		Logger:           logger,
+		JWTAccessSecret:  []byte(config.AppConfig.Server.JWTAccessSecret),
 		JWTRefreshSecret: []byte(config.AppConfig.Server.JWTRefreshSecret),
 	}
-	rateLimitMiddleware, err := middleware.NewIPRateLimitMiddleware(60, time.Minute)
+	rateLimitMiddleware, err := middleware.NewIPRateLimitMiddleware(
+		60,
+		time.Minute,
+		config.AppConfig.Server.TrustedProxyCIDRs,
+	)
 	if err != nil {
 		panic(err)
 	}
@@ -71,7 +75,6 @@ func configMiddleware(logger *slog.Logger) *middleware.Middlewares {
 		RateLimitMiddleware: rateLimitMiddleware,
 	}
 }
-
 
 func assignHandlers(mx *http.ServeMux, h api.Handlers, _ *middleware.Middlewares) {
 	mx.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {

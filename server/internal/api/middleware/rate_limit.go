@@ -6,7 +6,6 @@ import (
 	"math"
 	"net"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -25,9 +24,10 @@ type IPRateLimitMiddleware struct {
 	requestsPerWindow int
 	window            time.Duration
 	lastCleanup       time.Time
+	trustedProxies    []*net.IPNet
 }
 
-func NewIPRateLimitMiddleware(requestsPerWindow int, window time.Duration) (*IPRateLimitMiddleware, error) {
+func NewIPRateLimitMiddleware(requestsPerWindow int, window time.Duration, trustedProxyCIDRs []string) (*IPRateLimitMiddleware, error) {
 	if requestsPerWindow < 1 {
 		return nil, errors.New("requests per window must be positive")
 	}
@@ -35,16 +35,39 @@ func NewIPRateLimitMiddleware(requestsPerWindow int, window time.Duration) (*IPR
 		return nil, errors.New("rate limit window must be positive")
 	}
 
+	trustedProxies := make([]*net.IPNet, 0, len(trustedProxyCIDRs))
+	for _, entry := range trustedProxyCIDRs {
+		entry = strings.TrimSpace(entry)
+		if entry == "" {
+			return nil, errors.New("trusted proxy CIDR must not be empty")
+		}
+
+		if ip := net.ParseIP(entry); ip != nil {
+			bits := 128
+			if ip.To4() != nil {
+				bits = 32
+			}
+			entry = entry + "/" + strconv.Itoa(bits)
+		}
+
+		_, cidr, err := net.ParseCIDR(entry)
+		if err != nil {
+			return nil, errors.New("invalid trusted proxy CIDR " + entry + ": " + err.Error())
+		}
+		trustedProxies = append(trustedProxies, cidr)
+	}
+
 	return &IPRateLimitMiddleware{
 		buckets:           make(map[string]*rateLimitBucket),
 		requestsPerWindow: requestsPerWindow,
 		window:            window,
+		trustedProxies:    trustedProxies,
 	}, nil
 }
 
 func (m *IPRateLimitMiddleware) Limit(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		allowed, retryAfter := m.allow(clientIP(r), time.Now())
+		allowed, retryAfter := m.allow(m.clientIP(r), time.Now())
 		if !allowed {
 			w.Header().Set("Content-Type", "application/json")
 			w.Header().Set("Retry-After", strconv.Itoa(retryAfter))
@@ -96,12 +119,12 @@ func (m *IPRateLimitMiddleware) allow(ip string, now time.Time) (bool, int) {
 
 // clientIP returns the address used to key the rate-limit bucket. The Go
 // server is published only through Nginx, so forwarding headers are trusted
-// exclusively when the direct peer is a loopback or private-network proxy.
+// exclusively when the direct peer matches a configured proxy address.
 // Nginx overwrites X-Real-IP with $remote_addr, which prevents a client from
 // choosing its own bucket by forging the header.
-func clientIP(r *http.Request) string {
+func (m *IPRateLimitMiddleware) clientIP(r *http.Request) string {
 	peer := remoteHost(r.RemoteAddr)
-	if !isTrustedProxy(peer) {
+	if !m.isTrustedProxy(peer) {
 		return peer
 	}
 
@@ -130,29 +153,14 @@ func remoteHost(remoteAddr string) string {
 	return host
 }
 
-func isTrustedProxy(host string) bool {
+func (m *IPRateLimitMiddleware) isTrustedProxy(host string) bool {
 	ip := net.ParseIP(host)
 	if ip == nil {
 		return false
 	}
 
-	rawCIDRs := os.Getenv("TRUSTED_PROXY_CIDRS")
-	if rawCIDRs == "" {
-		return ip.IsLoopback()
-	}
-
-	for _, entry := range strings.FieldsFunc(rawCIDRs, func(r rune) bool {
-		return r == ',' || r == ';' || r == ' '
-	}) {
-		entry = strings.TrimSpace(entry)
-		if parsedIP := net.ParseIP(entry); parsedIP != nil {
-			if parsedIP.Equal(ip) {
-				return true
-			}
-			continue
-		}
-		_, cidr, err := net.ParseCIDR(entry)
-		if err == nil && cidr.Contains(ip) {
+	for _, cidr := range m.trustedProxies {
+		if cidr.Contains(ip) {
 			return true
 		}
 	}

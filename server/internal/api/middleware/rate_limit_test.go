@@ -8,8 +8,7 @@ import (
 )
 
 func TestIPRateLimitMiddlewareLimitsRequestsPerIP(t *testing.T) {
-	t.Setenv("TRUSTED_PROXY_CIDRS", "172.18.0.2/32")
-	limiter, err := NewIPRateLimitMiddleware(1, time.Minute)
+	limiter, err := NewIPRateLimitMiddleware(1, time.Minute, []string{"172.18.0.2/32"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,8 +40,7 @@ func TestIPRateLimitMiddlewareLimitsRequestsPerIP(t *testing.T) {
 }
 
 func TestIPRateLimitMiddlewareIgnoresForwardingFromUntrustedPeer(t *testing.T) {
-	t.Setenv("TRUSTED_PROXY_CIDRS", "172.18.0.2/32")
-	limiter, err := NewIPRateLimitMiddleware(1, time.Minute)
+	limiter, err := NewIPRateLimitMiddleware(1, time.Minute, []string{"172.18.0.2/32"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +76,7 @@ func TestIPRateLimitMiddlewareIgnoresForwardingFromUntrustedPeer(t *testing.T) {
 }
 
 func TestIPRateLimitMiddlewareRefillsTokens(t *testing.T) {
-	limiter, err := NewIPRateLimitMiddleware(1, 20*time.Millisecond)
+	limiter, err := NewIPRateLimitMiddleware(1, 20*time.Millisecond, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,10 +104,13 @@ func TestIPRateLimitMiddlewareRefillsTokens(t *testing.T) {
 }
 
 func TestNewIPRateLimitMiddlewareValidatesConfiguration(t *testing.T) {
-	if _, err := NewIPRateLimitMiddleware(0, time.Minute); err == nil {
+	if _, err := NewIPRateLimitMiddleware(0, time.Minute, nil); err == nil {
 		t.Fatal("expected error for non-positive request limit")
 	}
-	if _, err := NewIPRateLimitMiddleware(1, 0); err == nil {
+	if _, err := NewIPRateLimitMiddleware(1, 0, nil); err == nil {
 		t.Fatal("expected error for non-positive window")
+	}
+	if _, err := NewIPRateLimitMiddleware(1, time.Minute, []string{"not-an-ip"}); err == nil {
+		t.Fatal("expected error for invalid trusted proxy CIDR")
 	}
 }
