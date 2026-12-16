@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/shagalinD/session_manager/pkg/apperrors"
+	"github.com/shagalinD/session_manager/pkg/httpresponse"
 	"github.com/shagalinD/session_manager/pkg/security"
 )
 
@@ -17,28 +18,27 @@ const (
 )
 
 type AuthMiddleware struct {
-	Logger *slog.Logger
-	JWTAccessSecret  []byte
-	JWTRefreshSecret []byte
+	Logger          *slog.Logger
+	JWTAccessSecret []byte
 }
 
 func (m *AuthMiddleware) Auth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		authHeader := strings.TrimSpace(r.Header.Get("Authorization"))
 		if authHeader == "" {
-			writeErrorResponse(w, m.Logger, &apperrors.Errors{Code: apperrors.UnauthorizedError, Message: "missing authorization header"})
+			httpresponse.WriteErrorResponse(w, m.Logger, &apperrors.Errors{Code: apperrors.UnauthorizedError, Message: "missing authorization header"})
 			return
 		}
 
 		parts := strings.SplitN(authHeader, " ", 2)
 		if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") || strings.TrimSpace(parts[1]) == "" {
-			writeErrorResponse(w, m.Logger, &apperrors.Errors{Code: apperrors.UnauthorizedError, Message: "invalid authorization header format"})
+			httpresponse.WriteErrorResponse(w, m.Logger, &apperrors.Errors{Code: apperrors.UnauthorizedError, Message: "invalid authorization header format"})
 			return
 		}
 
 		claims, err := security.ParseToken(parts[1], m.JWTAccessSecret)
 		if err != nil {
-			writeErrorResponse(w, m.Logger, &apperrors.Errors{Code: apperrors.UnauthorizedError, Message: "invalid or expired token", Err: err})
+			httpresponse.WriteErrorResponse(w, m.Logger, &apperrors.Errors{Code: apperrors.UnauthorizedError, Message: "invalid or expired token", Err: err})
 			return
 		}
 

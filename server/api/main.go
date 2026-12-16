@@ -57,9 +57,8 @@ func configHandlers(dbpool *pgxpool.Pool, logger *slog.Logger, redisClient *redi
 
 func configMiddleware(logger *slog.Logger) *middleware.Middlewares {
 	authMiddleware := &middleware.AuthMiddleware{
-		Logger:           logger,
-		JWTAccessSecret:  []byte(config.AppConfig.Server.JWTAccessSecret),
-		JWTRefreshSecret: []byte(config.AppConfig.Server.JWTRefreshSecret),
+		Logger:          logger,
+		JWTAccessSecret: []byte(config.AppConfig.Server.JWTAccessSecret),
 	}
 	rateLimitMiddleware, err := middleware.NewIPRateLimitMiddleware(
 		60,
