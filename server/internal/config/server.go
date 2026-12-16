@@ -13,4 +13,5 @@ type ServerConfig struct {
 	IdleTimeout       time.Duration `mapstructure:"idle_timeout"`
 	ShutdownTimeout   time.Duration `mapstructure:"shutdown_timeout"`
 	SessionTTL        time.Duration `mapstructure:"session_ttl"`
+	TrustedProxyCIDRs []string      `mapstructure:"trusted_proxy_cidrs"`
 }

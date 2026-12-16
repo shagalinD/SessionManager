@@ -131,8 +131,8 @@ const docTemplate = `{
                 ],
                 "summary": "Create a new session",
                 "responses": {
-                    "201": {
-                        "description": "Created",
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/github_com_shagalinD_session_manager_internal_api_dto.CreateSessionResponse"
                         }

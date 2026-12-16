@@ -7,13 +7,13 @@ down:
 	docker compose down
 
 migrate-up:
-	migrate -path ./migrations -database "postgres://postgres:12345678@localhost:5434/postgres?sslmode=disable" up
+	docker compose run --rm migrate
 
 migrate-down:
-	migrate -path ./migrations -database "postgres://postgres:12345678@localhost:5434/postgres?sslmode=disable" down
+	docker compose run --rm --entrypoint sh migrate -c 'migrate -path=/migrations -database="$$DATABASE_URL" down 1'
 
 migrate-test-up:
-	migrate -path ./migrations -database "postgres://postgres:12345678@localhost:5434/test_db?sslmode=disable" up
+	docker compose run --rm migrate sh -c 'migrate -path=/migrations -database="$$DATABASE_URL" up'
 
 enter-db:
 	docker compose exec database psql -U postgres -d postgres

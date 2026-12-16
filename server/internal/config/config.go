@@ -19,14 +19,14 @@ type Config struct {
 var AppConfig = &Config{}
 
 func LoadConfig() error {
-		wd, _ := os.Getwd()
+	wd, _ := os.Getwd()
 	fmt.Printf("Current working directory: %s\n", wd)
 
 	// Проверьте, существует ли .env файл
 	if _, err := os.Stat(".env"); err == nil {
-			fmt.Println(".env file found in current directory")
+		fmt.Println(".env file found in current directory")
 	} else {
-			fmt.Printf(".env file not found in current directory: %v\n", err)
+		fmt.Printf(".env file not found in current directory: %v\n", err)
 	}
 	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return fmt.Errorf("error on loading .env file: %w", err)
@@ -87,6 +87,7 @@ func bindEnvs(v *viper.Viper) {
 	v.BindEnv("server.write_timeout", "SERVER_WRITE_TIMEOUT")
 	v.BindEnv("server.idle_timeout", "SERVER_IDLE_TIMEOUT")
 	v.BindEnv("server.shutdown_timeout", "SERVER_SHUTDOWN_TIMEOUT")
+	v.BindEnv("server.trusted_proxy_cidrs", "TRUSTED_PROXY_CIDRS")
 }
 
 func setDefaults(v *viper.Viper) {
@@ -120,4 +121,5 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("server.idle_timeout", "60s")
 	v.SetDefault("server.shutdown_timeout", "15s")
 	v.SetDefault("server.session_ttl", "10m")
+	v.SetDefault("server.trusted_proxy_cidrs", []string{"127.0.0.1/32", "::1/128"})
 }

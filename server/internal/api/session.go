@@ -31,7 +31,7 @@ func generateSessionID() (string, error) {
 // @Summary Create a new session
 // @Tags session
 // @Produce json
-// @Success 201 {object} dto.CreateSessionResponse
+// @Success 200 {object} dto.CreateSessionResponse
 // @Failure 500 {object} httpresponse.errorResponse
 // @Router /v1/api/session [post]
 func (h *SessionHandler) CreateSession(w http.ResponseWriter, _ *http.Request) {
@@ -47,9 +47,8 @@ func (h *SessionHandler) CreateSession(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 
-	//TODO: add client_key
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
+	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(dto.CreateSessionResponse{
 		SessionId: sessionID,
 		ExpiresIn: int(h.SessionTTL.Seconds()),

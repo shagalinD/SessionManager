@@ -6,6 +6,7 @@ import (
 	"math"
 	"net"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -134,5 +135,26 @@ func isTrustedProxy(host string) bool {
 	if ip == nil {
 		return false
 	}
-	return ip.IsLoopback() || ip.IsPrivate()
+
+	rawCIDRs := os.Getenv("TRUSTED_PROXY_CIDRS")
+	if rawCIDRs == "" {
+		return ip.IsLoopback()
+	}
+
+	for _, entry := range strings.FieldsFunc(rawCIDRs, func(r rune) bool {
+		return r == ',' || r == ';' || r == ' '
+	}) {
+		entry = strings.TrimSpace(entry)
+		if parsedIP := net.ParseIP(entry); parsedIP != nil {
+			if parsedIP.Equal(ip) {
+				return true
+			}
+			continue
+		}
+		_, cidr, err := net.ParseCIDR(entry)
+		if err == nil && cidr.Contains(ip) {
+			return true
+		}
+	}
+	return false
 }

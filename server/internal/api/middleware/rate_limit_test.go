@@ -8,6 +8,7 @@ import (
 )
 
 func TestIPRateLimitMiddlewareLimitsRequestsPerIP(t *testing.T) {
+	t.Setenv("TRUSTED_PROXY_CIDRS", "172.18.0.2/32")
 	limiter, err := NewIPRateLimitMiddleware(1, time.Minute)
 	if err != nil {
 		t.Fatal(err)
@@ -40,6 +41,7 @@ func TestIPRateLimitMiddlewareLimitsRequestsPerIP(t *testing.T) {
 }
 
 func TestIPRateLimitMiddlewareIgnoresForwardingFromUntrustedPeer(t *testing.T) {
+	t.Setenv("TRUSTED_PROXY_CIDRS", "172.18.0.2/32")
 	limiter, err := NewIPRateLimitMiddleware(1, time.Minute)
 	if err != nil {
 		t.Fatal(err)
@@ -64,6 +66,14 @@ func TestIPRateLimitMiddlewareIgnoresForwardingFromUntrustedPeer(t *testing.T) {
 	}
 	if got := doRequest("203.0.113.5:5678", "198.51.100.11").Code; got != http.StatusTooManyRequests {
 		t.Fatalf("second direct request status = %d, want %d", got, http.StatusTooManyRequests)
+	}
+
+	// Another container on the private network is not automatically trusted.
+	if got := doRequest("172.18.0.3:1234", "198.51.100.20").Code; got != http.StatusOK {
+		t.Fatalf("first request from another private peer status = %d, want %d", got, http.StatusOK)
+	}
+	if got := doRequest("172.18.0.3:5678", "198.51.100.21").Code; got != http.StatusTooManyRequests {
+		t.Fatalf("second request from another private peer status = %d, want %d", got, http.StatusTooManyRequests)
 	}
 }
 
